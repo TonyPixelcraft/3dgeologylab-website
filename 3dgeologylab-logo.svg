@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="3D Geology Lab Logo">
+  <defs>
+    <linearGradient id="labBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#083344"/>
+    </linearGradient>
+    <linearGradient id="labRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="labTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <clipPath id="labL"><polygon points="20,46 64,70 64,108 20,84"/></clipPath>
+    <clipPath id="labR"><polygon points="64,70 108,46 108,84 64,108"/></clipPath>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#labBg)" stroke="url(#labRing)" stroke-width="3.5"/>
+  <polygon points="64,22 108,46 64,70 20,46" fill="url(#labTop)" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M 35 46 L 64 31 L 93 46 L 64 61 Z" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.3"/>
+  <path d="M 48 39 L 80 54 M 80 39 L 48 54" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.2"/>
+  <g clip-path="url(#labL)">
+    <polygon points="20,46 64,70 64,108 20,84" fill="#e11d48"/>
+    <path d="M 18 59 Q 40 67 66 84 L 66 96 L 18 72 Z" fill="#0284c7"/>
+    <path d="M 18 50 Q 40 58 66 75 L 66 85 L 18 61 Z" fill="#10b981"/>
+    <path d="M 18 43 Q 40 51 66 68 L 66 76 L 18 52 Z" fill="#f59e0b"/>
+  </g>
+  <polygon points="20,46 64,70 64,108 20,84" fill="none" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+  <g clip-path="url(#labR)">
+    <polygon points="64,70 108,46 108,84 64,108" fill="#9f1239"/>
+    <path d="M 62 84 L 110 58 L 110 70 L 62 96 Z" fill="#0369a1"/>
+    <path d="M 62 75 L 110 49 L 110 59 L 62 85 Z" fill="#059669"/>
+    <path d="M 62 67 L 110 42 L 110 50 L 62 76 Z" fill="#d97706"/>
+  </g>
+  <polygon points="64,70 108,46 108,84 64,108" fill="none" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="64" y1="70" x2="64" y2="108" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.3"/>
+</svg>

@@ -1,0 +1,23 @@
+-- Optional Cloudflare D1 schema for /api/telemetry (3DGLAcademy anonymized study metrics)
+-- Apply via Wrangler:
+--   npx wrangler d1 execute geology_telemetry --remote --file=./functions/api/schema.sql
+
+CREATE TABLE IF NOT EXISTS telemetry_sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id TEXT NOT NULL,
+    anonymous_student_id TEXT NOT NULL,
+    mode TEXT NOT NULL DEFAULT 'study',
+    lang TEXT NOT NULL DEFAULT 'ro',
+    app_version TEXT NOT NULL DEFAULT '4.1.0',
+    research_gate_enabled INTEGER NOT NULL DEFAULT 1,
+    active_time_on_task_ms INTEGER NOT NULL DEFAULT 0,
+    view_switch_2d_3d_count INTEGER NOT NULL DEFAULT 0,
+    delta_theta_deg REAL,
+    delta_z_m REAL,
+    sus_score REAL,
+    received_at TEXT NOT NULL,
+    payload_json TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_telemetry_student_id ON telemetry_sessions(anonymous_student_id);
+CREATE INDEX IF NOT EXISTS idx_telemetry_received_at ON telemetry_sessions(received_at);

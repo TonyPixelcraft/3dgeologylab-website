@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ro" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Geology Lab — Modelare Geologică 3D, 3DGL Academy &amp; Cercetare</title>
+    <meta name="description" content="3D Geology Lab — 3D geological modelling software (3DGeologyLab), free virtual geoscience laboratory (3DGL Academy), 300+ interactive 3D outcrops, minerals, fossils, photogrammetry, and academic research by PhD Eng. Lecturer Tony - Cristian Dumitriu.">
+    <link rel="canonical" href="https://www.3dgeologylab.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="3D Geology Lab">
+    <meta property="og:url" content="https://www.3dgeologylab.com/">
+    <meta property="og:title" content="3D Geology Lab — 3D Geological Modelling, 3DGL Academy &amp; Research">
+    <meta property="og:description" content="Scientific and educational platform dedicated to 3D geological modelling, 3DGL Academy virtual structural geology simulator, outcrop photogrammetry, and digital geoheritage.">
+    <meta property="og:image" content="https://www.3dgeologylab.com/3dgeologylab-logo.jpg">
+    <link rel="icon" type="image/jpeg" href="./3dgeologylab-logo.jpg">
+    <script src="./config.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .bg-grid-pattern {
+            background-image: radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500/40 selection:text-white">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-50 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <a href="#top" class="flex items-center space-x-2.5 group flex-shrink-0">
+                <img src="./3dgeologylab-logo.jpg" alt="3D Geology Lab Logo" class="w-9 h-9 rounded-xl object-cover shadow-md border border-slate-700/80 group-hover:scale-105 transition-transform">
+                <div>
+                    <div class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">3D Geology Lab</div>
+                    <div id="nav-sub" class="text-[10px] text-cyan-300/90 font-medium hidden sm:block">Modelare Geologică 3D • Fotogrammetrie • Educație</div>
+                </div>
+            </a>
+
+            <nav class="hidden lg:flex items-center space-x-1 text-xs font-semibold text-slate-300">
+                <a href="#software" id="nav-software" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 hover:text-white transition-colors">Software &amp; Aplicații</a>
+                <a href="#models" id="nav-models" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 hover:text-white transition-colors">Modele 3D &amp; Hărți</a>
+                <a href="#research" id="nav-research" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 hover:text-white transition-colors">Cercetare</a>
+                <a href="#students" id="nav-students" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 hover:text-white transition-colors">Studenți &amp; 3D</a>
+                <a href="#teaching" id="nav-teaching" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 hover:text-white transition-colors">Cursuri &amp; Resurse</a>
+                <a href="#contact" id="nav-contact" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-800/80 hover:text-white transition-colors">Despre &amp; Contact</a>
+            </nav>
+
+            <div class="flex items-center space-x-2 flex-shrink-0">
+                <div class="flex bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-[10px] font-bold">
+                    <button type="button" onclick="setSiteLang('ro')" id="site-lang-ro" class="px-2.5 py-1 rounded bg-indigo-600 text-white transition-all">RO</button>
+                    <button type="button" onclick="setSiteLang('en')" id="site-lang-en" class="px-2.5 py-1 rounded text-slate-400 hover:text-white transition-all">EN</button>
+                </div>
+                <a href="https://academy.3dgeologylab.com/?mode=study" target="_blank" rel="noopener noreferrer" class="js-academy-study-link bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1.5 shadow-md transition-all" title="/academy/?mode=study">
+                    <i class="fa-solid fa-flask text-[11px]"></i>
+                    <span id="nav-cta-academy">3DGLAcademy</span>
+                </a>
+                <button type="button" onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white" aria-label="Menu">
+                    <i class="fa-solid fa-bars text-sm"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-nav" class="hidden lg:hidden border-t border-slate-800 bg-slate-950 px-4 py-3 space-y-1 text-xs font-semibold text-slate-300">
+            <a href="#software" onclick="toggleMobileMenu(false)" id="mnav-software" class="block px-3 py-2 rounded-lg hover:bg-slate-900 hover:text-white">Software &amp; Aplicații</a>
+            <a href="#models" onclick="toggleMobileMenu(false)" id="mnav-models" class="block px-3 py-2 rounded-lg hover:bg-slate-900 hover:text-white">Modele 3D &amp; Hărți</a>
+            <a href="#research" onclick="toggleMobileMenu(false)" id="mnav-research" class="block px-3 py-2 rounded-lg hover:bg-slate-900 hover:text-white">Cercetare &amp; Publicații</a>
+            <a href="#students" onclick="toggleMobileMenu(false)" id="mnav-students" class="block px-3 py-2 rounded-lg hover:bg-slate-900 hover:text-white">Studenți &amp; 3D</a>
+            <a href="#teaching" onclick="toggleMobileMenu(false)" id="mnav-teaching" class="block px-3 py-2 rounded-lg hover:bg-slate-900 hover:text-white">Cursuri &amp; Resurse</a>
+            <a href="#contact" onclick="toggleMobileMenu(false)" id="mnav-contact" class="block px-3 py-2 rounded-lg hover:bg-slate-900 hover:text-white">Despre &amp; Contact</a>
+        </div>
+    </header>
+
+    <!-- 1. HERO SECTION & TWO FLAGSHIP SOFTWARE PILLARS -->
+    <section id="top" class="relative overflow-hidden bg-grid-pattern border-b border-slate-800/80">
+        <div class="absolute inset-0 bg-gradient-to-b from-indigo-950/35 via-slate-950/75 to-slate-950 pointer-events-none"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-14 sm:pt-16 sm:pb-20">
+
+            <div class="text-center max-w-3xl mx-auto space-y-4">
+                <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/35 text-indigo-300 text-[11px] font-bold tracking-wide">
+                    <i class="fa-solid fa-earth-europe text-cyan-400"></i>
+                    <span id="hero-pill">3D Geology Lab • Iași, România • Fondat în 2012</span>
+                </div>
+
+                <h1 id="hero-title" class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
+                    Modelare Geologică 3D, Geologie Structurală &amp; Laborator Virtual
+                </h1>
+
+                <p id="hero-desc" class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                    Platforma științifică și educațională dedicată modelării geologice 3D, fotogrammetriei de aflorimente, geologiei structurale interactive și patrimoniului geologic digital.
+                </p>
+            </div>
+
+            <!-- Flagship Software Cards -->
+            <div id="software" class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- Card 1: 3DGeologyLab Flagship App -->
+                <div class="relative rounded-3xl border border-indigo-500/45 bg-gradient-to-br from-slate-900/95 via-slate-900 to-indigo-950/50 p-6 sm:p-7 shadow-2xl flex flex-col justify-between overflow-hidden">
+                    <div class="space-y-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center space-x-3">
+                                <img src="./3dgeologylab-logo.jpg" alt="3DGeologyLab Logo" class="w-12 h-12 rounded-2xl object-cover shadow-lg border border-cyan-500/30">
+                                <div>
+                                    <h2 class="text-xl font-extrabold text-white tracking-tight">3DGeologyLab</h2>
+                                    <p id="app1-sub" class="text-xs text-cyan-300 font-semibold">Studio 3D de Geologie, Teren &amp; Geotehnică</p>
+                                </div>
+                            </div>
+                            <span id="app1-badge" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/45 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider flex-shrink-0">
+                                În curând
+                            </span>
+                        </div>
+
+                        <p id="app1-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            De la scară planetară la detalii de subsol de 1 metru — un singur studio desktop în timp real care reunește teren GIS, geologie structurală 3D, inginerie civilă/geotehnică și simulări de hazard.
+                        </p>
+
+                        <ul id="app1-bullets" class="space-y-1.5 text-xs text-slate-300">
+                            <li class="flex items-start space-x-2"><i class="fa-solid fa-check text-cyan-400 text-[10px] mt-1 flex-shrink-0"></i><span><b>Glob 3D &amp; GIS Inteligent:</b> teren 5 m–1 m LiDAR (3D Realist / CAD / 2D), navigare 360° în subsol, profiluri Pământ/Marte/Lună, DTM, foraje, SEG-Y &amp; CAD/BIM cu reproiectare automată CRS</span></li>
+                            <li class="flex items-start space-x-2"><i class="fa-solid fa-check text-cyan-400 text-[10px] mt-1 flex-shrink-0"></i><span><b>Subsol &amp; Modelare Structurală:</b> orizonturi seismice &amp; 3D, pânze de șariaj, volume de rocă, restaurare echilibrată, cinematică forward, estimare resurse &amp; asistent structural AI</span></li>
+                            <li class="flex items-start space-x-2"><i class="fa-solid fa-check text-cyan-400 text-[10px] mt-1 flex-shrink-0"></i><span><b>Suprafață, Geotehnică &amp; Hazard:</b> râuri, drumuri, baraje, tuneluri și cariere (volume cut/fill), plus simulări 3D în timp pentru inundații, infiltrații, cutremure &amp; fluxuri vulcanice</span></li>
+                            <li class="flex items-start space-x-2"><i class="fa-solid fa-check text-cyan-400 text-[10px] mt-1 flex-shrink-0"></i><span><b>Publicare Oriunde:</b> Web 3D Viewer, Offline Standalone Viewer, pachete georeferențiate Unreal Engine 5, video 4K &amp; hărți vectoriale PDF/SVG, GIS/CAD</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 min-h-[46px]">
+                        <span id="app1-status" class="text-[11px] text-amber-200/90 font-medium flex items-center gap-1.5">
+                            <i class="fa-solid fa-hammer text-amber-400"></i>
+                            <span>În dezvoltare activă — lansare în curând</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Card 2: 3DGL Academy -->
+                <div class="relative rounded-3xl border border-emerald-500/45 bg-gradient-to-br from-slate-900/95 via-slate-900 to-emerald-950/35 p-6 sm:p-7 shadow-2xl flex flex-col justify-between overflow-hidden">
+                    <div class="space-y-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center space-x-3">
+                                <img src="./3dgl-academy-logo.jpg" onerror="this.src='./3dgeologylab-logo.jpg'" alt="3DGL Academy Logo" class="w-12 h-12 rounded-2xl object-cover shadow-lg border border-emerald-500/35">
+                                <div>
+                                    <h2 class="text-xl font-extrabold text-white tracking-tight">3DGL Academy</h2>
+                                    <p id="app2-sub" class="text-xs text-emerald-300 font-semibold">Laborator Virtual Interactiv &amp; Atlas Geologic</p>
+                                </div>
+                            </div>
+                            <span id="app2-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/45 text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider flex-shrink-0">
+                                Activ • 100% Gratuit
+                            </span>
+                        </div>
+
+                        <p id="app2-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Aplicație web educațională direct în browser (fără instalare, fără cont), creată pentru cursuri universitare, seminarii și studiul individual al geologiei.
+                        </p>
+
+                        <ul id="app2-bullets" class="space-y-1.5 text-xs text-slate-300">
+                            <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-emerald-400 text-[10px]"></i><span><b>Simulator Tectonic 3D &amp; Export 2D:</b> falii, cute, eroziune, hărți, secțiuni A–A' &amp; coloană stratigrafică</span></li>
+                            <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-emerald-400 text-[10px]"></i><span><b>Forward 2D:</b> modelare kinematică echilibrată pe arie (Suppe, Trishear, Verrall, Epard)</span></li>
+                            <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-emerald-400 text-[10px]"></i><span><b>Atlas IUGS/ICS, Glosar A–Z &amp; 126 Semne Convenționale</b> (SR 3414 / IGR ↔ FGDC / ISO) + export legendă</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2.5">
+                            <span id="app2-status" class="text-[11px] text-slate-400 font-medium">v4.1.0 • Bilingv RO / EN • MIT &amp; CC BY 4.0</span>
+                            <a href="https://academy.3dgeologylab.com/?mode=study" target="_blank" rel="noopener noreferrer" class="js-academy-study-link inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-lg transition-all" title="/academy/?mode=study">
+                                <i class="fa-solid fa-flask text-[10px]"></i>
+                                <span id="app2-cta">3DGLAcademy — Mod Studiu (Lab)</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </a>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-950/75 border border-slate-800/90 px-3 py-1.5 text-[11px]">
+                            <span class="text-slate-400 truncate">
+                                <span id="study-route-lbl" class="font-semibold text-indigo-300">Rută directă laborator:</span>
+                                <code class="text-cyan-300 ml-1">www.3dgeologylab.com/academy/?mode=study</code>
+                            </span>
+                            <button type="button" onclick="copySiteText('https://www.3dgeologylab.com/academy/?mode=study', this)" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex-shrink-0" title="Copy Study Mode URL">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3DGL Academy Companion Block: Study Mode Privacy Notice & Academic Citation (close to the app) -->
+            <div class="mt-6 rounded-2xl border border-emerald-500/30 bg-slate-900/70 p-4 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/90 pb-2.5">
+                    <span id="acad-info-kicker" class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-2">
+                        <i class="fa-solid fa-graduation-cap text-emerald-400"></i>
+                        <span>3DGL Academy — Mod Studiu, Cercetare Anonimizată &amp; Citare Academică</span>
+                    </span>
+                    <span id="acad-info-note" class="text-[10.5px] text-slate-400">Asociat direct sesiunilor de laborator și autentificării anonime din aplicație</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-5 rounded-xl border border-slate-800/90 bg-slate-950/60 p-3.5 space-y-2">
+                        <h3 id="foot-res-title" class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-shield-halved text-cyan-400"></i>
+                            <span>Notă de Cercetare Anonimizată &amp; Confidențialitate</span>
+                        </h3>
+                        <p id="foot-res-desc" class="text-[11.5px] text-slate-400 leading-relaxed">
+                            Sesiunile din Modul Studiu <b>3DGL Academy</b> utilizează exclusiv coduri anonime de student (fără nume, email, IP sau cookie-uri de urmărire) și înregistrează strict metrici educaționale anonimizate (timp activ, comutări 2D↔3D, eroare geometrică Δθ/Δz, scor SUS) pentru cercetare didactică, cu export local JSON/CSV de rezervă.
+                        </p>
+                    </div>
+
+                    <div class="lg:col-span-7 rounded-xl border border-slate-800/90 bg-slate-950/60 p-3.5 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 id="foot-cite-title" class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-quote-left text-emerald-400"></i>
+                                <span>Cum să citezi 3DGL Academy</span>
+                            </h3>
+                            <div class="flex items-center gap-1.5">
+                                <div class="inline-flex bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-[10px] font-bold">
+                                    <button type="button" onclick="setCiteFormat('apa')" id="cite-tab-apa" class="px-2 py-0.5 rounded bg-emerald-600 text-white transition-all">APA</button>
+                                    <button type="button" onclick="setCiteFormat('bibtex')" id="cite-tab-bibtex" class="px-2 py-0.5 rounded text-slate-400 hover:text-white transition-all">BibTeX</button>
+                                </div>
+                                <button type="button" onclick="copyCurrentCitation(this)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-slate-200 transition-all">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span id="foot-cite-copy">Copiază</span>
+                                </button>
+                            </div>
+                        </div>
+                        <pre id="foot-cite-box" class="text-[11px] font-mono text-slate-300 bg-slate-950 border border-slate-800 rounded-xl p-2.5 whitespace-pre-wrap break-words leading-relaxed overflow-x-auto"></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+                <div class="rounded-2xl bg-slate-900/75 border border-slate-800/90 p-3.5">
+                    <div id="stat-1-num" class="text-xl sm:text-2xl font-black text-cyan-400">Din 2012</div>
+                    <div id="stat-1" class="text-[11px] text-slate-400 font-medium mt-0.5">Anul fondării • Cercetare 3D</div>
+                </div>
+                <div class="rounded-2xl bg-slate-900/75 border border-slate-800/90 p-3.5">
+                    <div class="text-xl sm:text-2xl font-black text-indigo-400">300+</div>
+                    <div id="stat-2" class="text-[11px] text-slate-400 font-medium mt-0.5">Modele 3D (Aflorimente, Minerale, Fosile) &amp; multe în lucru</div>
+                </div>
+                <div class="rounded-2xl bg-slate-900/75 border border-slate-800/90 p-3.5">
+                    <div class="text-xl sm:text-2xl font-black text-amber-400">13+</div>
+                    <div id="stat-4" class="text-[11px] text-slate-400 font-medium mt-0.5">Lucrări studențești 3D sprijinite &amp; inspirate</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. 3D COLLECTIONS & OUTCROP MAP -->
+    <section id="models" class="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-8 w-full">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800 pb-4">
+            <div>
+                <div id="models-kicker" class="text-[11px] font-bold uppercase tracking-widest text-cyan-400">Colecții 3D &amp; Patrimoniu Geologic</div>
+                <h2 id="models-title" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Colecții 3D &amp; Harta Aflorimentelor</h2>
+            </div>
+            <a href="https://sketchfab.com/3DGeologyLab" target="_blank" rel="noopener noreferrer" class="inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-cyan-300 self-start transition-all">
+                <i class="fa-solid fa-cube"></i>
+                <span id="models-sf-all">Toate modelele pe Sketchfab (@3DGeologyLab)</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+        </div>
+
+        <!-- 4 Sketchfab 3D Collections Grid (Structural Geology, Outcrops, Fossils, Minerals) -->
+        <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 id="col-section-title" class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-cyan-400"></i>
+                    <span>Colecții 3D pe Sketchfab (300+ modele publicate &amp; multe altele în lucru)</span>
+                </h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Collection 1: 3D Structural Geology Models -->
+                <div class="rounded-2xl border border-cyan-500/30 bg-slate-900/80 p-5 flex flex-col justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center space-x-2 flex-wrap gap-y-1">
+                            <span id="col-struct-badge" class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-[10px] font-bold uppercase">Colecție 3D • Structural</span>
+                            <h4 id="col-struct-title" class="text-sm sm:text-base font-bold text-white">Modele 3D de Geologie Structurală</h4>
+                        </div>
+                        <p id="col-struct-desc" class="text-xs text-slate-300 leading-relaxed">
+                            Interpretări structurale 3D, pânze de șariaj, structuri faliate și reconstrucții tectonice interactive publicate pe Sketchfab.
+                        </p>
+                    </div>
+                    <div>
+                        <a href="https://sketchfab.com/3DGeologyLab/collections/structural-geology-interpretations-243735f8a6034b2d8e34592ce184e23e" target="_blank" rel="noopener noreferrer" class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition-all shadow">
+                            <i class="fa-solid fa-mountain"></i>
+                            <span id="col-struct-cta">Explorează Geologie Structurală 3D</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Collection 2: 3D Outcrop Models -->
+                <div class="rounded-2xl border border-emerald-500/30 bg-slate-900/80 p-5 flex flex-col justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center space-x-2 flex-wrap gap-y-1">
+                            <span id="col-outcrop-badge" class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold uppercase">Colecție 3D • Aflorimente</span>
+                            <h4 id="col-outcrop-title" class="text-sm sm:text-base font-bold text-white">Modele 3D de Aflorimente (Outcrops)</h4>
+                        </div>
+                        <p id="col-outcrop-desc" class="text-xs text-slate-300 leading-relaxed">
+                            Aflorimente geologice digitizate prin fotogrammetrie SfM pentru conservare digitală, analiză structurală și explorare virtuală în teren.
+                        </p>
+                    </div>
+                    <div>
+                        <a href="https://sketchfab.com/3DGeologyLab/collections/outcrops-46403497c01e47489bff83f556720040" target="_blank" rel="noopener noreferrer" class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow">
+                            <i class="fa-solid fa-hill-rockslide"></i>
+                            <span id="col-outcrop-cta">Explorează Aflorimente 3D</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Collection 3: 3D Fossil / Paleontology Models -->
+                <div class="rounded-2xl border border-amber-500/30 bg-slate-900/80 p-5 flex flex-col justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center space-x-2 flex-wrap gap-y-1">
+                            <span id="col-fossil-badge" class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold uppercase">Colecție 3D • Paleontologie</span>
+                            <h4 id="col-fossil-title" class="text-sm sm:text-base font-bold text-white">Modele 3D de Fosile &amp; Paleontologie</h4>
+                        </div>
+                        <p id="col-fossil-desc" class="text-xs text-slate-300 leading-relaxed">
+                            Eșantioane paleontologice și microfosile reconstruite 3D prin fotogrammetrie macroscopică și microscopică SfM pentru cercetare și educație.
+                        </p>
+                    </div>
+                    <div>
+                        <a href="https://sketchfab.com/3DGeologyLab/collections/paleontology-f66fd851d645452a9fb7ab14eaf4ca9a" target="_blank" rel="noopener noreferrer" class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all shadow">
+                            <i class="fa-solid fa-bone"></i>
+                            <span id="col-fossil-cta">Explorează Fosile 3D</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Collection 4: 3D Mineral Models -->
+                <div class="rounded-2xl border border-purple-500/30 bg-slate-900/80 p-5 flex flex-col justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center space-x-2 flex-wrap gap-y-1">
+                            <span id="minerals-badge" class="px-2 py-0.5 rounded bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[10px] font-bold uppercase">Colecție 3D • Minerale &amp; Roci</span>
+                            <h4 id="minerals-title" class="text-sm sm:text-base font-bold text-white">Modele 3D de Minerale (Atlas Fotogrammetric)</h4>
+                        </div>
+                        <p id="minerals-desc" class="text-xs text-slate-300 leading-relaxed">
+                            Eșantioane de minerale și roci digitizate prin fotogrammetrie SfM pentru cursurile de Geologie Fizică (Dumitriu &amp; Balan, 2017). Aplicația desktop Unity3D originală a fost retrasă; întreaga colecție este disponibilă gratuit și interactiv în browser pe Sketchfab.
+                        </p>
+                    </div>
+                    <div>
+                        <a href="https://sketchfab.com/3DGeologyLab/collections/rocks-and-minerals" target="_blank" rel="noopener noreferrer" class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all shadow">
+                            <i class="fa-solid fa-gem"></i>
+                            <span id="minerals-cta">Explorează Minerale 3D</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Google My Maps: International Outcrop Database -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 overflow-hidden shadow-xl">
+            <div class="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-900">
+                <div class="inline-flex items-center space-x-2 text-xs sm:text-sm font-bold text-white">
+                    <i class="fa-solid fa-map-location-dot text-cyan-400"></i>
+                    <span>International Outcrop Database</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="togglePhotoGuide()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 flex items-center space-x-1.5 transition-all">
+                        <i class="fa-solid fa-camera-retro text-[11px]"></i>
+                        <span id="btn-photo-guide">Ghid Foto 3D (4 unghiuri)</span>
+                    </button>
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLScwnNNyi95_dCTD1xQJ9fPdOGz_OmEZNcxBfYvCnLcvbuGnmg/viewform" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/45 text-emerald-300 text-xs font-bold flex items-center space-x-1.5 transition-all">
+                        <i class="fa-solid fa-cloud-arrow-up text-[11px]"></i>
+                        <span id="btn-upload-outcrop">Contribuie cu un Afloriment</span>
+                    </a>
+                </div>
+            </div>
+
+            <div id="photo-guide-panel" class="hidden p-4 bg-slate-950/90 border-b border-slate-800 text-xs text-slate-300 space-y-2">
+                <div class="font-bold text-amber-300 flex items-center space-x-2">
+                    <i class="fa-solid fa-camera"></i>
+                    <span id="pg-title">Cum să fotografiezi un afloriment pentru reconstrucție 3D (SfM — Dumitriu, 2013)</span>
+                </div>
+                <div id="pg-steps" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1"></div>
+            </div>
+
+            <div class="w-full h-[380px] sm:h-[430px] bg-slate-950 relative">
+                <iframe id="gmap-iframe" title="3D Geology Lab Interactive Map" src="https://www.google.com/maps/d/embed?mid=1QSsELF-QxtcXdL5RPPmu-nptT5KBuwx-" class="w-full h-full border-0" loading="lazy"></iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. RESEARCH, ARTICLES & PHD THESIS -->
+    <section id="research" class="border-t border-slate-800/80 bg-slate-900/35">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                    <div id="res-kicker" class="text-[11px] font-bold uppercase tracking-widest text-indigo-400">Publicații Științifice &amp; Date 3D</div>
+                    <h2 id="res-title" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Cercetare, Articole 3D &amp; Teză de Doctorat</h2>
+                </div>
+                <div class="inline-flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold self-start flex-wrap gap-0.5">
+                    <button type="button" onclick="setResFilter('all')" id="res-tab-all" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition-all">Toate</button>
+                    <button type="button" onclick="setResFilter('article')" id="res-tab-article" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all">Articole (7)</button>
+                    <button type="button" onclick="setResFilter('thesis')" id="res-tab-thesis" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all">Teză Doctorat</button>
+                </div>
+            </div>
+
+            <div id="research-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-slate-400">
+                <span id="res-more-note">Lista completă și actualizată a publicațiilor este disponibilă pe profilurile Google Scholar, Scopus, Web of Science și ORCID.</span>
+                <a href="https://scholar.google.ro/citations?user=CsS7Gj0AAAAJ" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300 font-bold inline-flex items-center space-x-1">
+                    <span>Google Scholar</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. STUDENTS & 3D -->
+    <section id="students" class="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-6 w-full">
+        <div class="border-b border-slate-800 pb-4">
+            <div id="stu-kicker" class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Educație &amp; Comunitate 3D</div>
+            <h2 id="stu-title" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Studenți &amp; Geologie 3D</h2>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 flex items-start gap-3">
+            <i class="fa-solid fa-user-graduate text-amber-400 mt-0.5 flex-shrink-0"></i>
+            <p id="stu-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Coordonarea și îndrumarea mai multor lucrări de licență și disertație în modelare geologică 3D și fotogrammetrie.
+            </p>
+        </div>
+    </section>
+
+    <!-- 5. TEACHING & PRACTICAL LABS -->
+    <section id="teaching" class="border-t border-slate-800/80 bg-slate-900/35">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <div id="teach-kicker" class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">Cursuri Universitare &amp; Laborator Virtual</div>
+                <h2 id="teach-title" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Predare, Laboratoare &amp; Resurse</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="rounded-2xl border border-emerald-500/35 bg-slate-900/85 p-6 flex flex-col justify-between space-y-4">
+                    <div class="space-y-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-layer-group text-base"></i></div>
+                        <h3 id="c1-title" class="text-base font-bold text-white">3DGL Academy — Laborator Virtual de Geologie</h3>
+                        <p id="c1-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">Falii normale, inverse și de decroșare, cutare ductilă, Regula V-urilor, secțiuni geologice A–A', modelare kinematică Forward 2D și atlas stratigrafic interactiv — disponibile direct în browser în 3DGL Academy.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5 pt-2">
+                        <a href="https://academy.3dgeologylab.com/?mode=study" target="_blank" rel="noopener noreferrer" class="js-academy-study-link inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow transition-all" title="/academy/?mode=study">
+                            <i class="fa-solid fa-flask text-[10px]"></i>
+                            <span id="c1-cta">3DGLAcademy — Mod Studiu (Lab)</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 flex flex-col justify-between space-y-4">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-book-open text-base"></i></div>
+                            <span id="c2-badge" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/45 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">În curând</span>
+                        </div>
+                        <h3 id="c2-title" class="text-base font-bold text-white">Cursuri &amp; Suporturi de Laborator</h3>
+                        <p id="c2-desc" class="text-xs sm:text-sm text-slate-400 leading-relaxed">Materialele de curs, ghidurile practice de laborator și exercițiile dedicate geologiei structurale și modelării 3D sunt în pregătire și vor fi publicate în curând.</p>
+                    </div>
+                    <div id="c2-status" class="text-[11px] text-amber-200/85 font-medium flex items-center gap-1.5 pt-2">
+                        <i class="fa-regular fa-clock text-amber-400"></i>
+                        <span>Cursuri în curând</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. ABOUT THE FOUNDER, ACKNOWLEDGMENTS & CONTACT -->
+    <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-8 w-full">
+        <div class="border-b border-slate-800 pb-4">
+            <div id="abt-kicker" class="text-[11px] font-bold uppercase tracking-widest text-rose-400">Fondator, Credențiale &amp; Contact</div>
+            <h2 id="abt-title" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Despre Autor &amp; Contact</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4">
+                <div class="space-y-1">
+                    <span id="abt-role-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/35 text-indigo-300 text-[10px] font-bold uppercase tracking-wider">Fondator &amp; Dezvoltator — 3D Geology Lab</span>
+                    <h3 class="text-xl font-extrabold text-white pt-1">PhD Eng. Lecturer Tony - Cristian Dumitriu</h3>
+                    <div class="text-sm font-semibold text-cyan-300">„Alexandru Ioan Cuza” University of Iași</div>
+                    <div id="abt-affil" class="text-xs text-slate-300">Facultatea de Geografie și Geologie • Departamentul de Geologie • Bd. Carol I nr. 20A, Iași, România</div>
+                </div>
+
+                <p id="abt-bio" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Fondator și dezvoltator al ecosistemului 3D Geology Lab (aplicația 3DGeologyLab și platforma educațională 3DGL Academy), cu activitate în modelarea geologică 3D, geologie structurală, fotogrammetrie SfM și patrimoniu geologic digital.
+                </p>
+
+                <div class="space-y-2 pt-1">
+                    <div id="abt-emails-lbl" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Emailuri Directe</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+                            <a href="mailto:tony.dumitriu@3dgeologylab.com" class="text-[11.5px] font-mono text-indigo-300 hover:text-indigo-200 truncate">tony.dumitriu@3dgeologylab.com</a>
+                            <button type="button" onclick="copySiteText('tony.dumitriu@3dgeologylab.com', this)" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex-shrink-0"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+                            <a href="mailto:tony.dumitriu@uaic.ro" class="text-[11.5px] font-mono text-cyan-300 hover:text-cyan-200 truncate">tony.dumitriu@uaic.ro</a>
+                            <button type="button" onclick="copySiteText('tony.dumitriu@uaic.ro', this)" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex-shrink-0"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <div class="sm:col-span-2 flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+                            <a href="mailto:dtonycristian@yahoo.com" class="text-[11.5px] font-mono text-slate-300 hover:text-white truncate">dtonycristian@yahoo.com</a>
+                            <button type="button" onclick="copySiteText('dtonycristian@yahoo.com', this)" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex-shrink-0"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex flex-wrap gap-2">
+                    <a href="https://orcid.org/0000-0001-6312-9221" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-lime-500/50 text-xs font-bold text-lime-300 inline-flex items-center gap-1.5 transition-all"><span>ORCID</span><i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>
+                    <a href="https://scholar.google.ro/citations?user=CsS7Gj0AAAAJ" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-sky-500/50 text-xs font-bold text-sky-300 inline-flex items-center gap-1.5 transition-all"><span>Google Scholar</span><i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>
+                    <a href="https://www.scopus.com/authid/detail.uri?authorId=56922010800" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-orange-500/50 text-xs font-bold text-orange-300 inline-flex items-center gap-1.5 transition-all"><span>Scopus</span><i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>
+                    <a href="https://www.webofscience.com/wos/author/record/AAP-4673-2021" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-purple-500/50 text-xs font-bold text-purple-300 inline-flex items-center gap-1.5 transition-all"><span>Web of Science</span><i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>
+                    <a href="https://www.researchgate.net/profile/Tony-Dumitriu?ev=hdr_xprf" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-teal-500/50 text-xs font-bold text-teal-300 inline-flex items-center gap-1.5 transition-all"><span>ResearchGate</span><i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 rounded-2xl border border-slate-800 bg-slate-900/80 overflow-hidden flex flex-col">
+                <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                    <span id="abt-map-title" class="text-xs font-bold text-white flex items-center gap-2"><i class="fa-solid fa-location-dot text-rose-400"></i><span>Departamentul de Geologie — UAIC Iași</span></span>
+                    <a href="https://geology.uaic.ro/" target="_blank" rel="noopener noreferrer" class="text-[11px] text-cyan-400 hover:underline">geology.uaic.ro</a>
+                </div>
+                <iframe title="UAIC Department of Geology Location" src="https://www.google.com/maps/d/embed?mid=1sZjDxXKbTS1fs8T4Qwhohu3sw1I-0uIR" class="w-full flex-1 min-h-[260px] border-0" loading="lazy"></iframe>
+            </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800/90 bg-slate-900/50 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div id="ack-title" class="text-xs font-bold uppercase tracking-wider text-slate-400 flex-shrink-0">Mulțumiri &amp; Tehnologii Utilizate:</div>
+            <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2 text-xs font-bold text-slate-300">
+                <span class="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800">Petex</span>
+                <span class="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800">NVIDIA</span>
+                <span class="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800">Unreal Engine</span>
+                <span class="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800">RealityCapture</span>
+                <span class="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800">Sketchfab</span>
+                <span class="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800">Three.js</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800/90 bg-slate-950 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="flex items-center space-x-2.5">
+                <img src="./3dgeologylab-logo.jpg" alt="3D Geology Lab" class="w-6 h-6 rounded-md object-cover">
+                <span>© 2012–2026 <b>3D Geology Lab</b> • PhD Eng. Lecturer Tony - Cristian Dumitriu</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="https://sketchfab.com/3DGeologyLab" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300 transition-colors"><i class="fa-solid fa-cube mr-1"></i>Sketchfab</a>
+                <a href="https://www.youtube.com/channel/UCnscTrLpMQy6lW0bD778s0A" target="_blank" rel="noopener noreferrer" class="hover:text-rose-400 transition-colors"><i class="fa-brands fa-youtube mr-1"></i>YouTube</a>
+                <a href="https://www.facebook.com/groups/352736258646234" target="_blank" rel="noopener noreferrer" class="hover:text-sky-400 transition-colors"><i class="fa-brands fa-facebook mr-1"></i>Facebook</a>
+                <button type="button" onclick="openPrivacyModal()" id="footer-privacy" class="hover:text-white transition-colors underline decoration-slate-700">Politica de Confidențialitate</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Native Privacy Policy Modal -->
+    <div id="privacy-modal" onclick="if(event.target===this) closePrivacyModal()" class="hidden fixed inset-0 z-[80] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-5 space-y-3 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <h3 id="priv-title" class="text-sm font-bold text-white">Politica de Confidențialitate — 3D Geology Lab</h3>
+                <button type="button" onclick="closePrivacyModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="priv-body" class="text-xs text-slate-300 space-y-2 leading-relaxed"></div>
+            <div class="flex justify-end pt-2">
+                <button type="button" onclick="closePrivacyModal()" id="priv-ok" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Am înțeles</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configurație centralizată încărcată din ./config.js (fără secrete în frontend)
+        const SITE_CFG = window.GEOLOGYLAB_CONFIG || {
+            ACADEMY_URL: 'https://academy.3dgeologylab.com',
+            getAcademyUrl: (opts) => {
+                const p = new URLSearchParams();
+                if (opts && opts.mode) p.set('mode', opts.mode);
+                if (opts && opts.lang) p.set('lang', opts.lang);
+                const q = p.toString();
+                return 'https://academy.3dgeologylab.com/' + (q ? '?' + q : '');
+            }
+        };
+
+        let siteLang = 'ro';
+        let activeResFilter = 'all';
+        let activeCiteFormat = 'apa';
+
+        const CITATIONS = {
+            apa: 'Dumitriu, T.-C. (2026). 3DGL Academy: Interactive 3D Structural Geology Virtual Laboratory & Geological Atlas (v4.1.0) [Software]. 3D Geology Lab, "Alexandru Ioan Cuza" University of Iași. https://www.3dgeologylab.com/academy',
+            bibtex: `@software{dumitriu2026_3dglacademy,
+  author    = {Dumitriu, Tony - Cristian},
+  title     = {3DGL Academy: Interactive 3D Structural Geology Virtual Laboratory \\& Geological Atlas},
+  year      = {2026},
+  version   = {4.1.0},
+  publisher = {3D Geology Lab, "Alexandru Ioan Cuza" University of Iași},
+  url       = {https://www.3dgeologylab.com/academy}
+}`
+        };
+
+        const PUBLICATIONS = [
+            {
+                type: 'article', year: '2021',
+                title: 'Microscopic “Structure-from-Motion” Photogrammetry, a Method for Microfossil Study',
+                authors: 'Dumitriu, T.-C., Loghin, S., Brânzilă, M., Baciu, D.-S., Dumitriu, S. D., Mare, S., Dumitriu, A. M., & Ionesi, V.',
+                venue: 'Carpathian Journal of Earth and Environmental Sciences (CJEES), 16(1), 93–98',
+                url: 'https://doi.org/10.26471/cjees/2021/016/159',
+                extraUrl: 'https://sketchfab.com/3DGeologyLab/collections/paleontology-f66fd851d645452a9fb7ab14eaf4ca9a',
+                extraLblRo: 'Colecție Fosile 3D', extraLblEn: '3D Fossils Collection'
+            },
+            {
+                type: 'article', year: '2017',
+                title: '3-D Minerals. Auxiliary Material for the Physical Geology Classes',
+                authors: 'Dumitriu, T.-C., & Balan, I.-V.',
+                venue: 'Analele Științifice ale Univ. „Al. I. Cuza” Iași — Geologie',
+                url: 'https://geology.uaic.ro/auig/article.php?id=129',
+                extraUrl: 'https://sketchfab.com/3DGeologyLab/collections/rocks-and-minerals',
+                extraLblRo: 'Colecție Minerale 3D', extraLblEn: '3D Minerals Collection'
+            },
+            {
+                type: 'article', year: '2017',
+                title: 'Lonely Rock 3-D Virtual Environment: An Example of Promoting and Protecting National Parks',
+                authors: 'Dumitriu, T.-C., Baciu, D.-S., Brânzilă, M., & Huțu, A.-M.',
+                venue: 'Carpathian Journal of Earth and Environmental Sciences (CJEES), 12(1), 197–206',
+                url: 'https://www.cjees.ro/viewTopic.php?topicId=670'
+            },
+            {
+                type: 'article', year: '2016',
+                title: 'Outlining and 3-D Modelling a Faulted Conglomerate Deposit from Oii Creek, Hășmaș Mountains, Romania',
+                authors: 'Dumitriu, T.-C., & Dumitriu, A.-M.',
+                venue: 'Analele Științifice ale Univ. „Al. I. Cuza” Iași — Geologie',
+                url: 'https://geology.uaic.ro/auig/article.php?id=127',
+                extraUrl: 'https://sketchfab.com/3d-models/e21c0b92e5834eff963f35769679214a',
+                extraLblRo: 'Model Sketchfab', extraLblEn: 'Sketchfab Model'
+            },
+            {
+                type: 'article', year: '2016',
+                title: '3D Geological Model of an Overthrust Napped Structure: Hășmaș Mountains, Eastern Carpathians, Romania',
+                authors: 'Dumitriu, T.-C., Brânzilă, M., & Baciu, D.-S.',
+                venue: 'Journal of Maps (Taylor & Francis), 12(5), 866–872',
+                url: 'https://doi.org/10.1080/17445647.2015.1093557',
+                extraUrl: 'https://sketchfab.com/3d-models/634f9af4a5294898b2b2e1efa2112aa8',
+                extraLblRo: 'Model Sketchfab', extraLblEn: 'Sketchfab Model'
+            },
+            {
+                type: 'article', year: '2015',
+                title: 'Preserving History. “Calcariul de la Răpidea” 3D Virtual Tour (Iași, Romania)',
+                authors: 'Dumitriu, T.-C., et al.',
+                venue: 'Analele Științifice ale Univ. „Al. I. Cuza” Iași — Geologie',
+                url: 'https://geology.uaic.ro/auig/article.php?id=122'
+            },
+            {
+                type: 'article', year: '2013',
+                title: 'Towards Digital Preservation of Repedea’s Big Quarry Outcrop Using “Structure-from-Motion” Photogrammetry Tools',
+                authors: 'Dumitriu, T.-C.',
+                venue: 'Analele Științifice ale Univ. „Al. I. Cuza” Iași — Geologie',
+                url: 'https://geology.uaic.ro/auig/article.php?id=105'
+            },
+            {
+                type: 'thesis', year: '2015',
+                title: 'Modelul structural 3-D pentru Sinclinalul Mezozoic Tulgheș–Hășmaș–Ciuc (Teză de Doctorat)',
+                authors: 'Dumitriu, Tony - Cristian',
+                venue: 'Universitatea „Alexandru Ioan Cuza” din Iași — Facultatea de Geografie și Geologie',
+                url: 'https://www.3dgeologylab.com/'
+            }
+        ];
+
+        function togglePhotoGuide() {
+            const p = document.getElementById('photo-guide-panel');
+            if (p) p.classList.toggle('hidden');
+        }
+
+        function setResFilter(f) {
+            activeResFilter = f;
+            ['all', 'article', 'thesis'].forEach(k => {
+                const b = document.getElementById('res-tab-' + k);
+                if (!b) return;
+                b.className = (k === f)
+                    ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition-all'
+                    : 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all';
+            });
+            renderResearchList();
+        }
+
+        function renderResearchList() {
+            const el = document.getElementById('research-list');
+            if (!el) return;
+            const isRo = (siteLang === 'ro');
+            const items = PUBLICATIONS.filter(p => activeResFilter === 'all' || p.type === activeResFilter);
+            const badgeStyle = (t) => {
+                if (t === 'thesis') return 'bg-amber-500/15 text-amber-300 border-amber-500/35';
+                return 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35';
+            };
+            const badgeLbl = (t) => {
+                if (t === 'thesis') return isRo ? 'Teză Doctorat' : 'PhD Thesis';
+                return isRo ? 'Articol' : 'Article';
+            };
+            el.innerHTML = items.map(p => `
+                <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 flex flex-col justify-between space-y-3 hover:border-slate-700 transition-colors">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase ${badgeStyle(p.type)}">${badgeLbl(p.type)}</span>
+                            <span class="text-xs font-mono font-bold text-slate-400">${p.year}</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-white leading-snug">${p.title}</h3>
+                        <div class="text-xs text-slate-300">${p.authors}</div>
+                        <div class="text-[11px] italic text-slate-400">${p.venue}</div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center gap-3 text-xs font-semibold">
+                        <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300 inline-flex items-center space-x-1">
+                            <i class="fa-solid fa-file-lines text-[10px]"></i>
+                            <span>${isRo ? 'Accesează publicația' : 'View publication'}</span>
+                        </a>
+                        ${p.extraUrl ? `<a href="${p.extraUrl}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 inline-flex items-center space-x-1">
+                            <i class="fa-solid fa-cube text-[10px]"></i>
+                            <span>${isRo ? p.extraLblRo : p.extraLblEn}</span>
+                        </a>` : ''}
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function toggleMobileMenu(force) {
+            const m = document.getElementById('mobile-nav');
+            if (!m) return;
+            if (typeof force === 'boolean') m.classList.toggle('hidden', !force);
+            else m.classList.toggle('hidden');
+        }
+
+        function copySiteText(str, btn) {
+            const done = () => {
+                if (!btn) return;
+                const old = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check text-emerald-400"></i>';
+                setTimeout(() => { btn.innerHTML = old; }, 1400);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(str).then(done).catch(done);
+            } else done();
+        }
+
+        function openPrivacyModal() {
+            const m = document.getElementById('privacy-modal');
+            if (m) m.classList.remove('hidden');
+        }
+        function closePrivacyModal() {
+            const m = document.getElementById('privacy-modal');
+            if (m) m.classList.add('hidden');
+        }
+
+        function setCiteFormat(fmt) {
+            activeCiteFormat = (fmt === 'bibtex') ? 'bibtex' : 'apa';
+            const box = document.getElementById('foot-cite-box');
+            const bApa = document.getElementById('cite-tab-apa');
+            const bBib = document.getElementById('cite-tab-bibtex');
+            if (box) box.textContent = CITATIONS[activeCiteFormat];
+            if (bApa && bBib) {
+                bApa.className = (activeCiteFormat === 'apa')
+                    ? 'px-2 py-0.5 rounded bg-emerald-600 text-white transition-all'
+                    : 'px-2 py-0.5 rounded text-slate-400 hover:text-white transition-all';
+                bBib.className = (activeCiteFormat === 'bibtex')
+                    ? 'px-2 py-0.5 rounded bg-emerald-600 text-white transition-all'
+                    : 'px-2 py-0.5 rounded text-slate-400 hover:text-white transition-all';
+            }
+        }
+
+        function copyCurrentCitation(btn) {
+            copySiteText(CITATIONS[activeCiteFormat] || CITATIONS.apa, btn);
+        }
+
+        function updateAcademyLinks() {
+            document.querySelectorAll('.js-academy-link').forEach(a => {
+                a.href = SITE_CFG.getAcademyUrl({ lang: siteLang });
+            });
+            document.querySelectorAll('.js-academy-study-link').forEach(a => {
+                a.href = SITE_CFG.getAcademyUrl({ mode: 'study', lang: siteLang });
+            });
+        }
+
+        function setSiteLang(lang) {
+            siteLang = (lang === 'en') ? 'en' : 'ro';
+            const isRo = (siteLang === 'ro');
+            try { localStorage.setItem('tectonolab_lang', siteLang); } catch (e) {}
+            document.documentElement.lang = siteLang;
+            document.title = isRo
+                ? '3D Geology Lab — Modelare Geologică 3D, 3DGL Academy & Cercetare'
+                : '3D Geology Lab — 3D Geological Modelling, 3DGL Academy & Research';
+
+            const bRo = document.getElementById('site-lang-ro');
+            const bEn = document.getElementById('site-lang-en');
+            if (bRo && bEn) {
+                bRo.className = isRo ? 'px-2.5 py-1 rounded bg-indigo-600 text-white transition-all' : 'px-2.5 py-1 rounded text-slate-400 hover:text-white transition-all';
+                bEn.className = !isRo ? 'px-2.5 py-1 rounded bg-indigo-600 text-white transition-all' : 'px-2.5 py-1 rounded text-slate-400 hover:text-white transition-all';
+            }
+
+            const setT = (id, ro, en) => { const e = document.getElementById(id); if (e) e.textContent = isRo ? ro : en; };
+            const setH = (id, ro, en) => { const e = document.getElementById(id); if (e) e.innerHTML = isRo ? ro : en; };
+
+            setT('nav-sub', 'Modelare Geologică 3D • Fotogrammetrie • Educație', '3D Geological Modelling • Photogrammetry • Education');
+            setT('nav-software', 'Software & Aplicații', 'Software & Apps');
+            setT('nav-models', 'Modele 3D & Hărți', '3D Models & Maps');
+            setT('nav-research', 'Cercetare', 'Research');
+            setT('nav-students', 'Studenți & 3D', 'Students & 3D');
+            setT('nav-teaching', 'Cursuri & Resurse', 'Teaching');
+            setT('nav-contact', 'Despre & Contact', 'About & Contact');
+            setT('mnav-software', 'Software & Aplicații', 'Software & Apps');
+            setT('mnav-models', 'Modele 3D & Hărți', '3D Models & Maps');
+            setT('mnav-research', 'Cercetare & Publicații', 'Research & Publications');
+            setT('mnav-students', 'Studenți & 3D', 'Students & 3D');
+            setT('mnav-teaching', 'Cursuri & Resurse', 'Teaching & Resources');
+            setT('mnav-contact', 'Despre & Contact', 'About & Contact');
+
+            setT('hero-pill', '3D Geology Lab • Iași, România • Fondat în 2012', '3D Geology Lab • Iași, Romania • Founded 2012');
+            setT('hero-title', 'Modelare Geologică 3D, Geologie Structurală & Laborator Virtual', '3D Geological Modelling, Structural Geology & Virtual Lab');
+            setT('hero-desc',
+                'Platforma științifică și educațională dedicată modelării geologice 3D, fotogrammetriei de aflorimente, geologiei structurale interactive și patrimoniului geologic digital.',
+                'Scientific and educational platform dedicated to 3D geological modelling, outcrop photogrammetry, interactive structural geology, and digital geological heritage.');
+
+            setT('app1-sub', 'Studio 3D de Geologie, Teren & Geotehnică', '3D Earth, Geology & Geotech Studio');
+            setT('app1-badge', 'În curând', 'Coming Soon');
+            setT('app1-desc',
+                'De la scară planetară la detalii de subsol de 1 metru — un singur studio desktop în timp real care reunește teren GIS, geologie structurală 3D, inginerie civilă/geotehnică și simulări de hazard.',
+                'From planet scale to 1-meter subsurface detail — one real-time desktop studio uniting GIS terrain streaming, 3D structural geology, civil & geotechnical engineering, and hazard simulation.');
+            setH('app1-bullets',
+                `<li class="flex items-start space-x-2"><i class="fa-solid fa-check text-cyan-400 text-[10px] mt-1 flex-shrink-0"></i><span><b>Glob 3D &amp; GIS Inteligent:</b> teren 5 m–1 m LiDAR (3D Realist / CAD / 2D), navigare 360° în subsol, profiluri Pământ/Marte/Lună, DTM, foraje, SEG-Y &amp; CAD/BIM cu reproiectare automată CRS</span></li>
+                 <li class="flex items-start space-x-2"><i class="fa-solid fa-check text-cyan-400 text-[10px] mt-1 flex-shrink-0"></i><span><b>Subsol &amp; Modelare Structurală:</b> orizonturi seismice &amp; 3D, pânze de șariaj, volume de rocă, restaurare echilibrată, cinematică forward, estimare resurse &amp; asistent structural AI</span></li>
+                 <li class="flex items-start space-x-2"><i class="fa-solid fa-check text-cyan-400 text-[10px] mt-1 flex-shrink-0"></i><span><b>Suprafață, Geotehnică &amp; Hazard:</b> râuri, drumuri, baraje, tuneluri și cariere (volume cut/fill), plus simulări 3D în timp pentru inundații, infiltrații, cutremure &amp; fluxuri vulcanice</span></li>
+                 <li class="flex items-start space-x-2"><i class="fa-solid fa-check text-cyan-400 text-[10px] mt-1 flex-shrink-0"></i><span><b>Publicare Oriunde:</b> Web 3D Viewer, Offline Standalone Viewer, pachete georeferențiate Unreal Engine 5, video 4K &amp; hărți vectoriale PDF/SVG, GIS/CAD</span></li>`,
+                `<li class="flex items-start space-x-2"><i class="fa-solid fa-check text-cyan-400 text-[10px] mt-1 flex-shrink-0"></i><span><b>Unified 3D Globe &amp; Smart GIS:</b> seamless 5 m to 1 m LiDAR terrain (Realistic 3D / CAD / 2D Map), 360° underground navigation, Earth/Mars/Moon profiles, DTMs, boreholes, SEG-Y &amp; CAD/BIM with auto-CRS</span></li>
+                 <li class="flex items-start space-x-2"><i class="fa-solid fa-check text-cyan-400 text-[10px] mt-1 flex-shrink-0"></i><span><b>Subsurface &amp; Structural Modelling:</b> seismic &amp; 3D horizons, complex overthrust faults, closed rock volumes, balanced restoration, forward kinematics, resource/tonnage estimation &amp; AI structural assistant</span></li>
+                 <li class="flex items-start space-x-2"><i class="fa-solid fa-check text-cyan-400 text-[10px] mt-1 flex-shrink-0"></i><span><b>Surface, Geotech &amp; Hazard Simulations:</b> rivers, roads, bridges, dams, tunnels &amp; open pits (cut/fill rock carving), plus 3D timeline simulations for floods, seepage, earthquakes &amp; volcanic flows</span></li>
+                 <li class="flex items-start space-x-2"><i class="fa-solid fa-check text-cyan-400 text-[10px] mt-1 flex-shrink-0"></i><span><b>Publish Anywhere:</b> one-click Web 3D Viewer, zero-internet Offline Standalone Viewer, georeferenced Unreal Engine 5 packages, 4K flythrough videos &amp; Vector PDF/SVG, GIS/CAD exports</span></li>`);
+            setH('app1-status',
+                '<i class="fa-solid fa-hammer text-amber-400"></i><span>În dezvoltare activă — lansare în curând</span>',
+                '<i class="fa-solid fa-hammer text-amber-400"></i><span>In active development — coming soon</span>');
+
+            setT('app2-sub', 'Laborator Virtual Interactiv & Atlas Geologic', 'Interactive Virtual Lab & Geological Atlas');
+            setT('app2-badge', 'Activ • 100% Gratuit', 'Live Now • 100% Free');
+            setT('app2-desc',
+                'Aplicație web educațională direct în browser (fără instalare, fără cont), creată pentru cursuri universitare, seminarii și studiul individual al geologiei.',
+                'Browser-native educational web laboratory (zero install, no login) built for university lectures, practical labs, and independent geoscience learning.');
+            setH('app2-bullets',
+                `<li class="flex items-center space-x-2"><i class="fa-solid fa-check text-emerald-400 text-[10px]"></i><span><b>Simulator Tectonic 3D &amp; Export 2D:</b> falii, cute, eroziune, hărți, secțiuni A–A' &amp; coloană stratigrafică</span></li>
+                 <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-emerald-400 text-[10px]"></i><span><b>Forward 2D:</b> modelare kinematică echilibrată pe arie (Suppe, Trishear, Verrall, Epard)</span></li>
+                 <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-emerald-400 text-[10px]"></i><span><b>Atlas IUGS/ICS, Glosar A–Z &amp; 126 Semne Convenționale</b> (SR 3414 / IGR ↔ FGDC / ISO) + export legendă</span></li>`,
+                `<li class="flex items-center space-x-2"><i class="fa-solid fa-check text-emerald-400 text-[10px]"></i><span><b>3D Tectonic Simulator &amp; 2D Export Studio:</b> faults, folds, erosion, maps, A–A' sections &amp; stratigraphic log</span></li>
+                 <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-emerald-400 text-[10px]"></i><span><b>Forward 2D:</b> area-balanced kinematic modelling (Suppe, Trishear, Verrall, Epard)</span></li>
+                 <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-emerald-400 text-[10px]"></i><span><b>IUGS/ICS Atlas, A–Z Glossary &amp; 126 Map Symbols</b> (SR 3414 / IGR ↔ FGDC / ISO) + custom legend export</span></li>`);
+            setT('app2-status', 'v4.1.0 • Bilingv RO / EN • MIT & CC BY 4.0', 'v4.1.0 • Bilingual RO / EN • MIT & CC BY 4.0');
+            setT('app2-cta', '3DGLAcademy — Mod Studiu (Lab)', '3DGLAcademy — Study Mode (Lab)');
+            setT('study-route-lbl', 'Rută directă laborator:', 'Direct lab entry:');
+
+            setH('acad-info-kicker',
+                '<i class="fa-solid fa-graduation-cap text-emerald-400"></i><span>3DGL Academy — Mod Studiu, Cercetare Anonimizată &amp; Citare Academică</span>',
+                '<i class="fa-solid fa-graduation-cap text-emerald-400"></i><span>3DGL Academy — Study Mode Privacy &amp; Academic Citation</span>');
+            setT('acad-info-note',
+                'Asociat direct sesiunilor de laborator și autentificării anonime din aplicație',
+                'Paired directly with in-app Study Mode anonymous onboarding & lab sessions');
+
+            setT('stat-1-num', 'Din 2012', 'Since 2012');
+            setT('stat-1', 'Anul fondării • Cercetare 3D', 'Founded • 3D Research');
+            setT('stat-2', 'Modele 3D (Aflorimente, Minerale, Fosile) & multe în lucru', '3D Models (Outcrops, Minerals, Fossils) & many more in progress');
+            setT('stat-4', 'Lucrări studențești 3D sprijinite & inspirate', '3D Student Theses Assisted & Inspired');
+
+            setT('models-kicker', 'Colecții 3D & Patrimoniu Geologic', '3D Collections & Geological Heritage');
+            setT('models-title', 'Colecții 3D & Harta Aflorimentelor', '3D Collections & Outcrop Map');
+            setT('models-sf-all', 'Toate modelele pe Sketchfab (@3DGeologyLab)', 'All Models on Sketchfab (@3DGeologyLab)');
+
+            setH('col-section-title',
+                '<i class="fa-solid fa-layer-group text-cyan-400"></i><span>Colecții 3D pe Sketchfab (300+ modele publicate &amp; multe altele în lucru)</span>',
+                '<i class="fa-solid fa-layer-group text-cyan-400"></i><span>3D Sketchfab Collections (300+ published models &amp; many more in progress)</span>');
+            setT('col-struct-badge', 'Colecție 3D • Structural', '3D Collection • Structural');
+            setT('col-struct-title', 'Modele 3D de Geologie Structurală', '3D Structural Geology Models');
+            setT('col-struct-desc',
+                'Interpretări structurale 3D, pânze de șariaj, structuri faliate și reconstrucții tectonice interactive publicate pe Sketchfab.',
+                '3D structural interpretations, overthrust nappes, faulted structures, and interactive tectonic reconstructions hosted on Sketchfab.');
+            setT('col-struct-cta', 'Explorează Geologie Structurală 3D', 'Explore 3D Structural Geology');
+
+            setT('col-outcrop-badge', 'Colecție 3D • Aflorimente', '3D Collection • Outcrops');
+            setT('col-outcrop-title', 'Modele 3D de Aflorimente (Outcrops)', '3D Models for Outcrops');
+            setT('col-outcrop-desc',
+                'Aflorimente geologice digitizate prin fotogrammetrie SfM pentru conservare digitală, analiză structurală și explorare virtuală în teren.',
+                'Geological outcrops digitized via SfM photogrammetry for digital geoheritage preservation, structural measurements, and virtual field exploration.');
+            setT('col-outcrop-cta', 'Explorează Aflorimente 3D', 'Explore Outcrops in 3D');
+
+            setT('col-fossil-badge', 'Colecție 3D • Paleontologie', '3D Collection • Paleontology');
+            setT('col-fossil-title', 'Modele 3D de Fosile & Paleontologie', '3D Models for Fossils & Paleontology');
+            setT('col-fossil-desc',
+                'Eșantioane paleontologice și microfosile reconstruite 3D prin fotogrammetrie macroscopică și microscopică SfM pentru cercetare și educație.',
+                'Paleontological specimens and microfossils reconstructed in 3D via macro and microscopic SfM photogrammetry for research and teaching.');
+            setT('col-fossil-cta', 'Explorează Fosile 3D', 'Explore Fossils in 3D');
+
+            setT('minerals-badge', 'Colecție 3D • Minerale & Roci', '3D Collection • Minerals & Rocks');
+            setT('minerals-title', 'Modele 3D de Minerale (Atlas Fotogrammetric)', '3D Models for Minerals (Photogrammetric Atlas)');
+            setT('minerals-desc',
+                'Eșantioane de minerale și roci digitizate prin fotogrammetrie SfM pentru cursurile de Geologie Fizică (Dumitriu & Balan, 2017). Aplicația desktop Unity3D originală a fost retrasă; întreaga colecție este disponibilă gratuit și interactiv în browser pe Sketchfab.',
+                'Mineral and rock specimens digitized via SfM photogrammetry for Physical Geology classes (Dumitriu & Balan, 2017). The legacy desktop Unity3D build has been retired; the complete collection remains freely interactive in any browser on Sketchfab.');
+            setT('minerals-cta', 'Explorează Minerale 3D', 'Explore Minerals in 3D');
+            setT('btn-photo-guide', 'Ghid Foto 3D (4 unghiuri)', '3D Photo Guide (4 POVs)');
+            setT('btn-upload-outcrop', 'Contribuie cu un Afloriment', 'Upload Your Outcrop');
+            setT('pg-title', 'Cum să fotografiezi un afloriment pentru reconstrucție 3D (SfM — Dumitriu, 2013)', 'How to Photograph an Outcrop for 3D SfM Reconstruction (Dumitriu, 2013)');
+            setH('pg-steps',
+                `<div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5"><b>1. Vedere de sus (Zenital):</b> Acoperire 70–80% între cadre succesive, iluminare difuză fără umbre dure.</div>
+                 <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5"><b>2. Unghi frontal:</b> Fotografiere paralelă cu fața aflorimentului + reper de scară (ciocan geologic / riglă).</div>
+                 <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5"><b>3. Unghiuri laterale (Stânga/Dreapta):</b> Cadre oblice la ~30–45° pentru captarea geometriei 3D reale.</div>
+                 <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5"><b>4. Geolocalizare:</b> Notează coordonatele GPS și trimite fotografiile sau linkul Sketchfab prin formular.</div>`,
+                `<div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5"><b>1. Top / Overhead View:</b> Keep 70–80% overlap between consecutive photos under even diffuse lighting.</div>
+                 <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5"><b>2. Front Elevation:</b> Shoot parallel to the rock face with a visible scale reference (hammer or ruler).</div>
+                 <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5"><b>3. Side Angles (Left &amp; Right):</b> Capture oblique passes (~30–45°) to resolve true 3D surface geometry.</div>
+                 <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5"><b>4. Geolocation:</b> Record GPS coordinates and submit photos or Sketchfab links via the upload form.</div>`);
+
+            setT('res-kicker', 'Publicații Științifice & Date 3D', 'Scientific Publications & 3D Data');
+            setT('res-title', 'Cercetare, Articole 3D & Teză de Doctorat', 'Research, 3D Articles & PhD Thesis');
+            setT('res-tab-all', 'Toate', 'All');
+            setT('res-tab-article', 'Articole (7)', 'Articles (7)');
+            setT('res-tab-thesis', 'Teză Doctorat', 'PhD Thesis');
+            setT('res-more-note',
+                'Lista completă și actualizată a publicațiilor este disponibilă pe profilurile Google Scholar, Scopus, Web of Science și ORCID.',
+                'The complete, up-to-date publication record is available via Google Scholar, Scopus, Web of Science, and ORCID.');
+
+            setT('stu-kicker', 'Educație & Comunitate 3D', 'Education & 3D Community');
+            setT('stu-title', 'Studenți & Geologie 3D', 'Students & 3D Geology');
+            setT('stu-desc',
+                'Coordonarea și îndrumarea mai multor lucrări de licență și disertație în modelare geologică 3D și fotogrammetrie.',
+                'Supervised and guided multiple 3D Geological Modelling and Photogrammetry Bachelor\'s and Master\'s theses.');
+
+            setT('teach-kicker', 'Cursuri Universitare & Laborator Virtual', 'University Courses & Virtual Lab');
+            setT('teach-title', 'Predare, Laboratoare & Resurse', 'Teaching, Practical Labs & Resources');
+            setT('c1-title', '3DGL Academy — Laborator Virtual de Geologie', '3DGL Academy — Virtual Geology Laboratory');
+            setT('c1-desc',
+                'Falii normale, inverse și de decroșare, cutare ductilă, Regula V-urilor, secțiuni geologice A–A\', modelare kinematică Forward 2D și atlas stratigrafic interactiv — disponibile direct în browser în 3DGL Academy.',
+                'Normal, reverse, and strike-slip faults, ductile folding, Rule of V\'s, A–A\' cross-sections, Forward 2D kinematic modelling, and an interactive stratigraphic atlas — live in the browser inside 3DGL Academy.');
+            setT('c1-cta', '3DGLAcademy — Mod Studiu (Lab)', '3DGLAcademy — Study Mode (Lab)');
+            setT('c2-badge', 'În curând', 'Coming Soon');
+            setT('c2-title', 'Cursuri & Suporturi de Laborator', 'Courses & Practical Lab Guides');
+            setT('c2-desc',
+                'Materialele de curs, ghidurile practice de laborator și exercițiile dedicate geologiei structurale și modelării 3D sunt în pregătire și vor fi publicate în curând.',
+                'University course materials, practical lab guides, and structured 3D geological modelling exercises are in preparation and coming soon.');
+            setH('c2-status',
+                '<i class="fa-regular fa-clock text-amber-400"></i><span>Cursuri în curând</span>',
+                '<i class="fa-regular fa-clock text-amber-400"></i><span>Courses coming soon</span>');
+
+            setT('abt-kicker', 'Fondator, Credențiale & Contact', 'Founder, Credentials & Contact');
+            setT('abt-title', 'Despre Autor & Contact', 'About the Author & Contact');
+            setT('abt-role-badge', 'Fondator & Dezvoltator — 3D Geology Lab', 'Founder & Developer — 3D Geology Lab');
+            setT('abt-affil',
+                'Facultatea de Geografie și Geologie • Departamentul de Geologie • Bd. Carol I nr. 20A, Iași, România',
+                'Faculty of Geography and Geology • Department of Geology • 20A Carol I Blvd, Iași, Romania');
+            setT('abt-bio',
+                'Fondator și dezvoltator al ecosistemului 3D Geology Lab (aplicația 3DGeologyLab și platforma educațională 3DGL Academy), cu activitate în modelarea geologică 3D, geologie structurală, fotogrammetrie SfM și patrimoniu geologic digital.',
+                'Founder and developer of the 3D Geology Lab ecosystem (the upcoming 3DGeologyLab modelling application and the free 3DGL Academy educational suite), working in 3D geological modelling, structural geology, SfM photogrammetry, and digital geoheritage.');
+            setT('abt-emails-lbl', 'Emailuri Directe', 'Direct Contact Emails');
+            setH('abt-map-title',
+                '<i class="fa-solid fa-location-dot text-rose-400"></i><span>Departamentul de Geologie — UAIC Iași</span>',
+                '<i class="fa-solid fa-location-dot text-rose-400"></i><span>Department of Geology — UAIC Iași</span>');
+            setT('ack-title', 'Mulțumiri & Tehnologii Utilizate:', 'Acknowledgments & Technologies:');
+            setH('foot-res-title',
+                '<i class="fa-solid fa-shield-halved text-cyan-400"></i><span>Notă de Cercetare Anonimizată &amp; Confidențialitate</span>',
+                '<i class="fa-solid fa-shield-halved text-cyan-400"></i><span>Anonymized Academic Research &amp; Privacy Notice</span>');
+            setH('foot-res-desc',
+                'Sesiunile din Modul Studiu <b>3DGL Academy</b> utilizează exclusiv coduri anonime de student (fără nume, email, IP sau cookie-uri de urmărire) și înregistrează strict metrici educaționale anonimizate (timp activ, comutări 2D↔3D, eroare geometrică Δθ/Δz, scor SUS) pentru cercetare didactică, cu export local JSON/CSV de rezervă.',
+                '<b>3DGL Academy</b> Study Mode sessions use anonymous participant IDs only (no names, emails, IP logging, or tracking cookies) and record strictly anonymized learning metrics (active time on task, 2D↔3D switches, geometric error Δθ/Δz, SUS scores) solely for educational research, with local JSON/CSV fallback export.');
+            setH('foot-cite-title',
+                '<i class="fa-solid fa-quote-left text-emerald-400"></i><span>Cum să citezi 3DGL Academy</span>',
+                '<i class="fa-solid fa-quote-left text-emerald-400"></i><span>How to Cite 3DGL Academy</span>');
+            setT('foot-cite-copy', 'Copiază', 'Copy');
+            setT('footer-privacy', 'Politica de Confidențialitate', 'Privacy Policy');
+            setT('priv-title', 'Politica de Confidențialitate — 3D Geology Lab', 'Privacy Policy — 3D Geology Lab');
+            setT('priv-ok', 'Am înțeles', 'Got it');
+            setH('priv-body',
+                `<p><b>3D Geology Lab</b> (<a href="https://www.3dgeologylab.com/" class="text-cyan-300 underline">www.3dgeologylab.com</a>) și <b>3DGL Academy</b> sunt platforme științifice și educaționale care <b>nu colectează date cu caracter personal</b>, nu necesită conturi și nu utilizează cookie-uri publicitare.</p>
+                 <p><b>Cercetare educațională anonimizată (Modul Studiu):</b> În cadrul sesiunilor de laborator (<code>/academy/?mode=study</code>), studenții folosesc exclusiv un cod anonim (fără nume, email sau stocare IP). Telemetria trimisă securizat către <code>/api/telemetry</code> conține doar metrici anonimizate de interacțiune (timp activ pe sarcină, comutări 2D↔3D, eroare geometrică Δθ/Δz și scor SUS), completate de opțiunea de descărcare locală JSON/CSV.</p>
+                 <p>Preferințele de interfață (limba RO/EN) sunt salvate exclusiv local în browserul tău (<code>localStorage</code>). Încorporările externe (Sketchfab, Google Maps) se supun politicilor respectivilor furnizori.</p>
+                 <p>Contact: <a href="mailto:tony.dumitriu@3dgeologylab.com" class="text-indigo-300 underline">tony.dumitriu@3dgeologylab.com</a>.</p>`,
+                `<p><b>3D Geology Lab</b> (<a href="https://www.3dgeologylab.com/" class="text-cyan-300 underline">www.3dgeologylab.com</a>) and <b>3DGL Academy</b> are scientific and educational platforms that <b>do not collect personally identifiable information (PII)</b>, require no accounts, and set no advertising tracking cookies.</p>
+                 <p><b>Anonymized Academic Research (Study Mode):</b> During university lab sessions (<code>/academy/?mode=study</code>), participants use anonymous IDs only (no names, emails, or IP logging). Metrics posted to <code>/api/telemetry</code> contain strictly anonymized educational telemetry (active time on task, 2D↔3D switch counts, geometric error Δθ/Δz, and SUS scores), paired with a local JSON/CSV fallback download.</p>
+                 <p>UI preferences (RO/EN language) remain strictly local in your browser (<code>localStorage</code>). Embedded third-party viewers (Sketchfab, Google Maps) are subject to their respective privacy policies.</p>
+                 <p>Contact: <a href="mailto:tony.dumitriu@3dgeologylab.com" class="text-indigo-300 underline">tony.dumitriu@3dgeologylab.com</a>.</p>`);
+
+            updateAcademyLinks();
+            setCiteFormat(activeCiteFormat);
+            renderResearchList();
+        }
+
+        (function initSite() {
+            let initL = 'ro';
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const u = params.get('lang');
+                if (u === 'en' || u === 'ro') initL = u;
+                else if (localStorage.getItem('tectonolab_lang') === 'en') initL = 'en';
+
+                // Direct Study Mode safeguard: if a student lands on /?mode=study, route straight into 3DGLAcademy Study Mode
+                if ((params.get('mode') || '').toLowerCase() === 'study') {
+                    window.location.replace(SITE_CFG.getAcademyUrl({ mode: 'study', lang: initL }));
+                    return;
+                }
+            } catch (e) {}
+            setSiteLang(initL);
+        })();
+    </script>
+</body>
+</html>

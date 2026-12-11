@@ -1,0 +1,23 @@
+# Cloudflare Pages Redirects for www.3dgeologylab.com
+#
+# 1. Canonical Domain: 301 permanent redirect from apex 3dgeologylab.com to www.3dgeologylab.com
+#    (Also pair with a Cloudflare Dashboard Single Redirect Rule for edge-level apex enforcement.)
+https://3dgeologylab.com/* https://www.3dgeologylab.com/:splat 301
+http://3dgeologylab.com/* https://www.3dgeologylab.com/:splat 301
+http://www.3dgeologylab.com/* https://www.3dgeologylab.com/:splat 301
+
+# 2. Reserved /academy route -> 3DGLAcademy subdomain (preserves query parameters such as ?mode=study&lang=ro)
+#    Note: If you later copy the simulator build directly into /academy/, static files automatically
+#    take precedence on Cloudflare Pages (or remove these two lines).
+/academy https://academy.3dgeologylab.com/ 302
+/academy/* https://academy.3dgeologylab.com/:splat 302
+
+# 3. Direct shortcut for student lab sessions (e.g. www.3dgeologylab.com/study)
+/study https://academy.3dgeologylab.com/?mode=study 302
+
+# 4. Lowercase & case-sensitivity safety aliases (Linux / Cloudflare servers are case-sensitive)
+/Academy https://academy.3dgeologylab.com/ 301
+/Academy/* https://academy.3dgeologylab.com/:splat 301
+/3DGLAcademy https://academy.3dgeologylab.com/ 301
+/3dglacademy https://academy.3dgeologylab.com/ 301
+/3dgl-academy https://academy.3dgeologylab.com/ 301

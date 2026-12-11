@@ -1,0 +1,46 @@
+# Cloudflare Pages HTTP response headers for www.3dgeologylab.com
+# Ensures students always receive the latest HTML & config immediately after a GitHub push.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# HTML entry points: always revalidate so new builds load immediately
+/
+  Cache-Control: no-cache, must-revalidate
+
+/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/*.html
+  Cache-Control: no-cache, must-revalidate
+
+# Reserved /academy subpath HTML entry points (if simulator is mounted under /academy)
+/academy
+  Cache-Control: no-cache, must-revalidate
+
+/academy/
+  Cache-Control: no-cache, must-revalidate
+
+/academy/*.html
+  Cache-Control: no-cache, must-revalidate
+
+# Shared runtime config (RESEARCH_GATE_ENABLED, mount mode) — always revalidate
+/config.js
+  Cache-Control: no-cache, must-revalidate
+
+# Serverless telemetry API — never cache
+/api/*
+  Cache-Control: no-store
+
+# Static logos & integration scripts
+/*.svg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.jpg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/integration/*.js
+  Cache-Control: no-cache, must-revalidate
