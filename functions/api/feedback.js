@@ -148,13 +148,30 @@ export async function onRequestOptions(context) {
     return new Response(null, { status: 204, headers });
 }
 
+function detectD1BindingKey(env) {
+    if (!env || typeof env !== 'object') return null;
+    if (env.TELEMETRY_DB && typeof env.TELEMETRY_DB.prepare === 'function') {
+        return 'TELEMETRY_DB';
+    }
+    for (const key of Object.keys(env)) {
+        const val = env[key];
+        if (val && typeof val === 'object' && typeof val.prepare === 'function') {
+            return key;
+        }
+    }
+    return null;
+}
+
 export async function onRequestGet(context) {
     const { request, env } = context;
     const headers = buildCorsHeaders(request, env);
+    const detectedBinding = detectD1BindingKey(env);
     return jsonResponse({
         service: '3dgeologylab-feedback',
         app: '3DGLAcademy',
         status: 'ok',
+        expected_d1_binding: 'TELEMETRY_DB',
+        detected_d1_binding: detectedBinding,
         backends: {
             d1: Boolean(env && env.TELEMETRY_DB)
         }
