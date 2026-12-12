@@ -21,3 +21,21 @@ CREATE TABLE IF NOT EXISTS telemetry_sessions (
 
 CREATE INDEX IF NOT EXISTS idx_telemetry_student_id ON telemetry_sessions(anonymous_student_id);
 CREATE INDEX IF NOT EXISTS idx_telemetry_received_at ON telemetry_sessions(received_at);
+
+CREATE TABLE IF NOT EXISTS feedback_reports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT DEFAULT (datetime('now')),
+    tab TEXT,
+    chips TEXT,
+    message TEXT,
+    rating INTEGER,
+    contributor_name TEXT,
+    contributor_role TEXT,
+    credit_consent INTEGER DEFAULT 0,
+    active_module TEXT,
+    lang TEXT,
+    state_json TEXT,
+    screenshot_data_url TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_feedback_created_at ON feedback_reports(created_at);
