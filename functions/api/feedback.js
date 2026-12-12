@@ -9,7 +9,9 @@
 
 const DEFAULT_ALLOWED_ORIGINS = [
     'https://www.3dgeologylab.com',
-    'https://academy.3dgeologylab.com'
+    'https://academy.3dgeologylab.com',
+    'http://localhost:8080',
+    'http://127.0.0.1:8080'
 ];
 
 // 2 MB cap to accommodate optional compressed screenshot_data_url

@@ -18,7 +18,9 @@
 
 const DEFAULT_ALLOWED_ORIGINS = [
     'https://www.3dgeologylab.com',
-    'https://academy.3dgeologylab.com'
+    'https://academy.3dgeologylab.com',
+    'http://localhost:8080',
+    'http://127.0.0.1:8080'
 ];
 
 const MAX_BODY_BYTES = 65536; // 64 KB cap per session submission
