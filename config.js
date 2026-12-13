@@ -55,6 +55,7 @@
 
     const config = Object.freeze({
         APP_NAME: '3DGLAcademy',
+        APP_VERSION: 'v4.3.0',
         VISUAL_LOGO_LABEL: '3DGL Academy',
         REPO_SLUG: '3dgl-academy',
         CANONICAL_ORIGIN: CANONICAL_ORIGIN,
