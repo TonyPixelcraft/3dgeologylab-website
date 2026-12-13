@@ -76,6 +76,36 @@ function sanitizeToken(value, maxLen) {
     return trimmed;
 }
 
+function extractConstructScore(raw, assessmentRaw, idx, phase) {
+    const flatKey = `c${idx}_${phase}`;
+    const cLower = `c${idx}`;
+    const cUpper = `C${idx}`;
+    const constructs = assessmentRaw && assessmentRaw.constructs && typeof assessmentRaw.constructs === 'object'
+        ? assessmentRaw.constructs
+        : null;
+    const constructScores = assessmentRaw && assessmentRaw.construct_scores && typeof assessmentRaw.construct_scores === 'object'
+        ? assessmentRaw.construct_scores
+        : null;
+    const phaseMap = assessmentRaw && assessmentRaw[`${phase}_constructs`] && typeof assessmentRaw[`${phase}_constructs`] === 'object'
+        ? assessmentRaw[`${phase}_constructs`]
+        : null;
+
+    const candidates = [
+        raw[flatKey],
+        assessmentRaw[flatKey],
+        constructScores && constructScores[flatKey],
+        constructs && constructs[cLower] && constructs[cLower][phase],
+        constructs && constructs[cUpper] && constructs[cUpper][phase],
+        phaseMap && phaseMap[cLower],
+        phaseMap && phaseMap[cUpper]
+    ];
+    for (const val of candidates) {
+        const n = toFiniteNumber(val, 0, 10);
+        if (n !== null) return n;
+    }
+    return null;
+}
+
 function validateAndExtractPayload(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
         return { error: 'JSON object payload expected.' };
@@ -117,6 +147,20 @@ function validateAndExtractPayload(raw) {
     const postScore = toFiniteNumber(assessmentRaw.post_score, 0, 100);
     const deltaScore = toFiniteNumber(assessmentRaw.delta_score, -100, 100);
     const normalizedGain = toFiniteNumber(assessmentRaw.normalized_gain, -10, 10);
+
+    // v4.3.0 construct-level scores (6 constructs x 3 items: 0..3 each, nullable for older clients)
+    const c1Pre = extractConstructScore(raw, assessmentRaw, 1, 'pre');
+    const c1Post = extractConstructScore(raw, assessmentRaw, 1, 'post');
+    const c2Pre = extractConstructScore(raw, assessmentRaw, 2, 'pre');
+    const c2Post = extractConstructScore(raw, assessmentRaw, 2, 'post');
+    const c3Pre = extractConstructScore(raw, assessmentRaw, 3, 'pre');
+    const c3Post = extractConstructScore(raw, assessmentRaw, 3, 'post');
+    const c4Pre = extractConstructScore(raw, assessmentRaw, 4, 'pre');
+    const c4Post = extractConstructScore(raw, assessmentRaw, 4, 'post');
+    const c5Pre = extractConstructScore(raw, assessmentRaw, 5, 'pre');
+    const c5Post = extractConstructScore(raw, assessmentRaw, 5, 'post');
+    const c6Pre = extractConstructScore(raw, assessmentRaw, 6, 'pre');
+    const c6Post = extractConstructScore(raw, assessmentRaw, 6, 'post');
 
     const gdprRaw = raw.gdpr_consent && typeof raw.gdpr_consent === 'object' ? raw.gdpr_consent : {};
     const gdprLabVal = gdprRaw.lab_and_research !== undefined ? gdprRaw.lab_and_research : gdprRaw.lab_research;
@@ -163,6 +207,18 @@ function validateAndExtractPayload(raw) {
             post_score: postScore,
             delta_score: deltaScore,
             normalized_gain: normalizedGain,
+            c1_pre: c1Pre,
+            c1_post: c1Post,
+            c2_pre: c2Pre,
+            c2_post: c2Post,
+            c3_pre: c3Pre,
+            c3_post: c3Post,
+            c4_pre: c4Pre,
+            c4_post: c4Post,
+            c5_pre: c5Pre,
+            c5_post: c5Post,
+            c6_pre: c6Pre,
+            c6_post: c6Post,
             gdpr_lab_research: gdprLabResearch,
             gdpr_open_publish: gdprOpenPublish,
             resume_count: resumeCount
@@ -182,7 +238,7 @@ export async function onRequestGet(context) {
     return jsonResponse({
         service: '3dgeologylab-telemetry',
         app: '3DGLAcademy',
-        schema_support: '2.0',
+        schema_support: '2.1',
         status: 'ok',
         privacy: 'anonymized-only',
         backends: {
@@ -237,7 +293,7 @@ export async function onRequestPost(context) {
     const persisted = [];
     const errors = [];
 
-    // 1. Optional Cloudflare D1 database storage (v4.2.0 full columns with legacy fallback)
+    // 1. Optional Cloudflare D1 database storage (v4.3.0 full 36 columns with v4.2.0 / legacy fallbacks)
     if (env && env.TELEMETRY_DB) {
         try {
             await env.TELEMETRY_DB.prepare(
@@ -263,10 +319,22 @@ export async function onRequestPost(context) {
                     post_score,
                     delta_score,
                     normalized_gain,
+                    c1_pre,
+                    c1_post,
+                    c2_pre,
+                    c2_post,
+                    c3_pre,
+                    c3_post,
+                    c4_pre,
+                    c4_post,
+                    c5_pre,
+                    c5_post,
+                    c6_pre,
+                    c6_post,
                     gdpr_lab_research,
                     gdpr_open_publish,
                     resume_count
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
             ).bind(
                 c.session_id,
                 c.anonymous_student_id,
@@ -289,14 +357,25 @@ export async function onRequestPost(context) {
                 c.post_score,
                 c.delta_score,
                 c.normalized_gain,
+                c.c1_pre,
+                c.c1_post,
+                c.c2_pre,
+                c.c2_post,
+                c.c3_pre,
+                c.c3_post,
+                c.c4_pre,
+                c.c4_post,
+                c.c5_pre,
+                c.c5_post,
+                c.c6_pre,
+                c.c6_post,
                 c.gdpr_lab_research,
                 c.gdpr_open_publish,
                 c.resume_count
             ).run();
             persisted.push('d1');
         } catch (err) {
-            // Graceful fallback if ALTER TABLE migration hasn't been executed yet:
-            // still preserves the complete unstripped v4.2.0 JSON inside payload_json
+            // Fallback to v4.2.0 24-column insert if v4.3.0 ALTER TABLE hasn't been executed yet
             try {
                 await env.TELEMETRY_DB.prepare(
                     `INSERT INTO telemetry_sessions (
@@ -312,8 +391,19 @@ export async function onRequestPost(context) {
                         delta_z_m,
                         sus_score,
                         received_at,
-                        payload_json
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                        payload_json,
+                        cohort,
+                        user_role,
+                        path_taken,
+                        variant_seed,
+                        pre_score,
+                        post_score,
+                        delta_score,
+                        normalized_gain,
+                        gdpr_lab_research,
+                        gdpr_open_publish,
+                        resume_count
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
                 ).bind(
                     c.session_id,
                     c.anonymous_student_id,
@@ -327,9 +417,20 @@ export async function onRequestPost(context) {
                     c.delta_z_m,
                     c.sus_score,
                     c.received_at,
-                    payloadJson
+                    payloadJson,
+                    c.cohort,
+                    c.user_role,
+                    c.path_taken,
+                    c.variant_seed,
+                    c.pre_score,
+                    c.post_score,
+                    c.delta_score,
+                    c.normalized_gain,
+                    c.gdpr_lab_research,
+                    c.gdpr_open_publish,
+                    c.resume_count
                 ).run();
-                persisted.push('d1_legacy_columns');
+                persisted.push('d1_v4_2_columns');
             } catch (err2) {
                 errors.push('d1_write_failed');
             }
