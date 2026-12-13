@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS telemetry_sessions (
     anonymous_student_id TEXT NOT NULL,
     mode TEXT NOT NULL DEFAULT 'study',
     lang TEXT NOT NULL DEFAULT 'ro',
-    app_version TEXT NOT NULL DEFAULT '4.1.0',
+    app_version TEXT NOT NULL DEFAULT '4.2.0',
     research_gate_enabled INTEGER NOT NULL DEFAULT 1,
     active_time_on_task_ms INTEGER NOT NULL DEFAULT 0,
     view_switch_2d_3d_count INTEGER NOT NULL DEFAULT 0,
@@ -16,11 +16,23 @@ CREATE TABLE IF NOT EXISTS telemetry_sessions (
     delta_z_m REAL,
     sus_score REAL,
     received_at TEXT NOT NULL,
-    payload_json TEXT NOT NULL
+    payload_json TEXT NOT NULL,
+    cohort TEXT,
+    user_role TEXT,
+    path_taken TEXT,
+    variant_seed INTEGER,
+    pre_score REAL,
+    post_score REAL,
+    delta_score REAL,
+    normalized_gain REAL,
+    gdpr_lab_research INTEGER,
+    gdpr_open_publish INTEGER,
+    resume_count INTEGER
 );
 
 CREATE INDEX IF NOT EXISTS idx_telemetry_student_id ON telemetry_sessions(anonymous_student_id);
 CREATE INDEX IF NOT EXISTS idx_telemetry_received_at ON telemetry_sessions(received_at);
+CREATE INDEX IF NOT EXISTS idx_telemetry_cohort ON telemetry_sessions(cohort);
 
 CREATE TABLE IF NOT EXISTS feedback_reports (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

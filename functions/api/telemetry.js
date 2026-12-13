@@ -1,19 +1,16 @@
 /**
  * Cloudflare Pages Function: /api/telemetry
  *
- * Receives anonymized educational research metrics from 3DGLAcademy Study Mode
- * with zero secrets or API keys exposed in frontend JavaScript.
+ * Receives anonymized/pseudonymized educational research metrics from 3DGLAcademy
+ * Study Mode (v4.2.0+ schema 2.0 and backward-compatible schema 1.0) with zero
+ * secrets or API keys exposed in frontend JavaScript.
  *
  * Supported optional Cloudflare Pages bindings / environment variables (server-side only):
  * - env.TELEMETRY_DB             (Cloudflare D1 database binding; see ./schema.sql)
  * - env.TELEMETRY_KV             (Cloudflare KV namespace binding)
- * - env.TELEMETRY_WEBHOOK_URL    (Optional server-side webhook URL, e.g. Apps Script / Supabase)
+ * - env.TELEMETRY_WEBHOOK_URL    (Optional server-side webhook URL)
  * - env.TELEMETRY_WEBHOOK_SECRET (Optional shared secret sent via X-Telemetry-Secret header)
  * - env.ALLOWED_ORIGINS          (Optional comma-separated extra CORS origins)
- *
- * Privacy guarantee:
- * - Rejects email addresses / obvious PII in anonymous_student_id
- * - Never records client IP addresses, cookies, or personal identifiers
  */
 
 const DEFAULT_ALLOWED_ORIGINS = [
@@ -23,8 +20,7 @@ const DEFAULT_ALLOWED_ORIGINS = [
     'http://127.0.0.1:8080'
 ];
 
-const MAX_BODY_BYTES = 65536; // 64 KB cap per session submission
-const MAX_CLICKSTREAM_EVENTS = 250;
+const MAX_BODY_BYTES = 131072; // 128 KB cap per session submission
 
 function getAllowedOrigins(env) {
     const list = new Set(DEFAULT_ALLOWED_ORIGINS);
@@ -59,6 +55,7 @@ function jsonResponse(body, status, headers) {
 }
 
 function toFiniteNumber(value, min, max) {
+    if (value === null || value === undefined || value === '') return null;
     const n = Number(value);
     if (!Number.isFinite(n)) return null;
     if (typeof min === 'number' && n < min) return null;
@@ -66,36 +63,20 @@ function toFiniteNumber(value, min, max) {
     return n;
 }
 
+function toIntFlag(value) {
+    if (value === null || value === undefined) return null;
+    return value ? 1 : 0;
+}
+
 function sanitizeToken(value, maxLen) {
     if (typeof value !== 'string') return '';
     const trimmed = value.trim().slice(0, maxLen || 48);
-    // Reject email-like or whitespace-heavy strings to prevent accidental PII
     if (trimmed.includes('@') || /\s/.test(trimmed)) return '';
     if (!/^[A-Za-z0-9._-]+$/.test(trimmed)) return '';
     return trimmed;
 }
 
-function sanitizeChallenges(list) {
-    if (!Array.isArray(list)) return [];
-    return list.slice(0, 30).map(item => ({
-        challenge_id: sanitizeToken(String(item && item.challenge_id || 'challenge'), 40) || 'challenge',
-        delta_theta_deg: toFiniteNumber(item && item.delta_theta_deg, 0, 180),
-        delta_z_m: toFiniteNumber(item && item.delta_z_m, 0, 100000),
-        passed: Boolean(item && item.passed),
-        attempts: toFiniteNumber(item && item.attempts, 0, 500)
-    }));
-}
-
-function sanitizeClickstream(events) {
-    if (!Array.isArray(events)) return [];
-    return events.slice(0, MAX_CLICKSTREAM_EVENTS).map(ev => ({
-        t: toFiniteNumber(ev && ev.t, 0, 86400000),
-        type: sanitizeToken(String(ev && ev.type || 'event'), 40) || 'event',
-        detail: sanitizeToken(String(ev && ev.detail || ''), 64)
-    }));
-}
-
-function validateAndSanitizePayload(raw) {
+function validateAndExtractPayload(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
         return { error: 'JSON object payload expected.' };
     }
@@ -110,7 +91,7 @@ function validateAndSanitizePayload(raw) {
     const sessionId = sanitizeToken(raw.session_id, 64) || crypto.randomUUID();
     const mode = raw.mode === 'sandbox' ? 'sandbox' : 'study';
     const lang = raw.lang === 'en' ? 'en' : 'ro';
-    const appVersion = sanitizeToken(raw.app_version || '4.1.0', 24) || '4.1.0';
+    const appVersion = sanitizeToken(String(raw.app_version || '4.2.0'), 24) || '4.2.0';
 
     const activeTimeMs = toFiniteNumber(raw.active_time_on_task_ms, 0, 86400000);
     const activeTimeS = activeTimeMs !== null
@@ -122,53 +103,71 @@ function validateAndSanitizePayload(raw) {
     const geomRaw = raw.geometric_error && typeof raw.geometric_error === 'object' ? raw.geometric_error : {};
     const deltaThetaDeg = toFiniteNumber(geomRaw.delta_theta_deg, 0, 180);
     const deltaZM = toFiniteNumber(geomRaw.delta_z_m, 0, 100000);
-    const challenges = sanitizeChallenges(geomRaw.challenges);
-
     const susScore = toFiniteNumber(raw.sus_score, 0, 100);
-    const susResponses = Array.isArray(raw.sus_responses)
-        ? raw.sus_responses
-            .slice(0, 10)
-            .map(v => toFiniteNumber(v, 1, 5))
-            .filter(v => v !== null && Number.isInteger(v))
-        : [];
 
-    const stagesRaw = raw.stages && typeof raw.stages === 'object' ? raw.stages : {};
-    const stages = {
-        onboarding_completed: Boolean(stagesRaw.onboarding_completed),
-        tour_completed: Boolean(stagesRaw.tour_completed),
-        tour_duration_ms: toFiniteNumber(stagesRaw.tour_duration_ms, 0, 3600000),
-        challenge_completed: Boolean(stagesRaw.challenge_completed),
-        sus_completed: Boolean(stagesRaw.sus_completed),
-        sandbox_unlocked: Boolean(stagesRaw.sandbox_unlocked)
-    };
+    // v4.2.0 analytical columns
+    const cohort = sanitizeToken(raw.cohort, 48) || null;
+    const userRole = sanitizeToken(raw.user_role, 48) || null;
+    const pathTaken = sanitizeToken(raw.path_taken, 48) || null;
+    const variantSeedRaw = toFiniteNumber(raw.variant_seed, -2147483648, 2147483647);
+    const variantSeed = variantSeedRaw !== null ? Math.round(variantSeedRaw) : null;
+
+    const assessmentRaw = raw.assessment && typeof raw.assessment === 'object' ? raw.assessment : {};
+    const preScore = toFiniteNumber(assessmentRaw.pre_score, 0, 100);
+    const postScore = toFiniteNumber(assessmentRaw.post_score, 0, 100);
+    const deltaScore = toFiniteNumber(assessmentRaw.delta_score, -100, 100);
+    const normalizedGain = toFiniteNumber(assessmentRaw.normalized_gain, -10, 10);
+
+    const gdprRaw = raw.gdpr_consent && typeof raw.gdpr_consent === 'object' ? raw.gdpr_consent : {};
+    const gdprLabVal = gdprRaw.lab_and_research !== undefined ? gdprRaw.lab_and_research : gdprRaw.lab_research;
+    const gdprPubVal = gdprRaw.open_science_publish !== undefined ? gdprRaw.open_science_publish : gdprRaw.open_publish;
+    const gdprLabResearch = toIntFlag(gdprLabVal);
+    const gdprOpenPublish = toIntFlag(gdprPubVal);
+
+    const resumeCountRaw = toFiniteNumber(raw.resume_count, 0, 10000);
+    const resumeCount = resumeCountRaw !== null ? Math.round(resumeCountRaw) : 0;
 
     const receivedAt = new Date().toISOString();
 
+    // Preserve the COMPLETE incoming payload (including schema_version, cohort, user_role,
+    // path_taken, variant_seed, gdpr_consent, resume_count, assessment, geometric_error,
+    // sus_score, sus_responses, stages, clickstream_events, client_timestamp) + received_at
+    const fullRecord = Object.assign({}, raw, {
+        anonymous_student_id: anonymousStudentId,
+        session_id: sessionId,
+        mode: mode,
+        lang: lang,
+        app_version: appVersion,
+        received_at: receivedAt
+    });
+
     return {
-        record: {
-            schema_version: '1.0',
-            app_name: '3DGLAcademy',
-            app_version: appVersion,
-            anonymous_student_id: anonymousStudentId,
+        columns: {
             session_id: sessionId,
+            anonymous_student_id: anonymousStudentId,
             mode: mode,
             lang: lang,
-            research_gate_enabled: Boolean(raw.research_gate_enabled),
+            app_version: appVersion,
+            research_gate_enabled: raw.research_gate_enabled ? 1 : 0,
             active_time_on_task_ms: activeTimeMs !== null ? Math.round(activeTimeMs) : (activeTimeS !== null ? Math.round(activeTimeS * 1000) : 0),
-            active_time_on_task_s: activeTimeS !== null ? activeTimeS : 0,
             view_switch_2d_3d_count: switchCount !== null ? Math.round(switchCount) : 0,
-            geometric_error: {
-                delta_theta_deg: deltaThetaDeg,
-                delta_z_m: deltaZM,
-                challenges: challenges
-            },
+            delta_theta_deg: deltaThetaDeg,
+            delta_z_m: deltaZM,
             sus_score: susScore,
-            sus_responses: susResponses,
-            stages: stages,
-            clickstream_events: sanitizeClickstream(raw.clickstream_events),
-            client_timestamp: typeof raw.client_timestamp === 'string' ? raw.client_timestamp.slice(0, 40) : null,
-            received_at: receivedAt
-        }
+            received_at: receivedAt,
+            cohort: cohort,
+            user_role: userRole,
+            path_taken: pathTaken,
+            variant_seed: variantSeed,
+            pre_score: preScore,
+            post_score: postScore,
+            delta_score: deltaScore,
+            normalized_gain: normalizedGain,
+            gdpr_lab_research: gdprLabResearch,
+            gdpr_open_publish: gdprOpenPublish,
+            resume_count: resumeCount
+        },
+        record: fullRecord
     };
 }
 
@@ -183,12 +182,14 @@ export async function onRequestGet(context) {
     return jsonResponse({
         service: '3dgeologylab-telemetry',
         app: '3DGLAcademy',
+        schema_support: '2.0',
         status: 'ok',
         privacy: 'anonymized-only',
         backends: {
             d1: Boolean(env && env.TELEMETRY_DB),
             kv: Boolean(env && env.TELEMETRY_KV),
-            webhook: Boolean(env && env.TELEMETRY_WEBHOOK_URL)
+            webhook: Boolean(env && env.TELEMETRY_WEBHOOK_URL),
+            export_key_configured: Boolean(env && env.TELEMETRY_EXPORT_KEY)
         }
     }, 200, headers);
 }
@@ -204,7 +205,7 @@ export async function onRequestPost(context) {
 
     const contentLength = Number(request.headers.get('Content-Length') || '0');
     if (contentLength > MAX_BODY_BYTES) {
-        return jsonResponse({ ok: false, error: 'Payload exceeds 64 KB limit.' }, 413, headers);
+        return jsonResponse({ ok: false, error: 'Payload exceeds 128 KB limit.' }, 413, headers);
     }
 
     let rawText;
@@ -225,16 +226,18 @@ export async function onRequestPost(context) {
         return jsonResponse({ ok: false, error: 'Invalid JSON payload.' }, 400, headers);
     }
 
-    const validation = validateAndSanitizePayload(parsed);
+    const validation = validateAndExtractPayload(parsed);
     if (validation.error) {
         return jsonResponse({ ok: false, error: validation.error }, 400, headers);
     }
 
+    const c = validation.columns;
     const record = validation.record;
+    const payloadJson = JSON.stringify(record);
     const persisted = [];
     const errors = [];
 
-    // 1. Optional Cloudflare D1 database storage
+    // 1. Optional Cloudflare D1 database storage (v4.2.0 full columns with legacy fallback)
     if (env && env.TELEMETRY_DB) {
         try {
             await env.TELEMETRY_DB.prepare(
@@ -251,42 +254,101 @@ export async function onRequestPost(context) {
                     delta_z_m,
                     sus_score,
                     received_at,
-                    payload_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                    payload_json,
+                    cohort,
+                    user_role,
+                    path_taken,
+                    variant_seed,
+                    pre_score,
+                    post_score,
+                    delta_score,
+                    normalized_gain,
+                    gdpr_lab_research,
+                    gdpr_open_publish,
+                    resume_count
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
             ).bind(
-                record.session_id,
-                record.anonymous_student_id,
-                record.mode,
-                record.lang,
-                record.app_version,
-                record.research_gate_enabled ? 1 : 0,
-                record.active_time_on_task_ms,
-                record.view_switch_2d_3d_count,
-                record.geometric_error.delta_theta_deg,
-                record.geometric_error.delta_z_m,
-                record.sus_score,
-                record.received_at,
-                JSON.stringify(record)
+                c.session_id,
+                c.anonymous_student_id,
+                c.mode,
+                c.lang,
+                c.app_version,
+                c.research_gate_enabled,
+                c.active_time_on_task_ms,
+                c.view_switch_2d_3d_count,
+                c.delta_theta_deg,
+                c.delta_z_m,
+                c.sus_score,
+                c.received_at,
+                payloadJson,
+                c.cohort,
+                c.user_role,
+                c.path_taken,
+                c.variant_seed,
+                c.pre_score,
+                c.post_score,
+                c.delta_score,
+                c.normalized_gain,
+                c.gdpr_lab_research,
+                c.gdpr_open_publish,
+                c.resume_count
             ).run();
             persisted.push('d1');
         } catch (err) {
-            errors.push('d1_write_failed');
+            // Graceful fallback if ALTER TABLE migration hasn't been executed yet:
+            // still preserves the complete unstripped v4.2.0 JSON inside payload_json
+            try {
+                await env.TELEMETRY_DB.prepare(
+                    `INSERT INTO telemetry_sessions (
+                        session_id,
+                        anonymous_student_id,
+                        mode,
+                        lang,
+                        app_version,
+                        research_gate_enabled,
+                        active_time_on_task_ms,
+                        view_switch_2d_3d_count,
+                        delta_theta_deg,
+                        delta_z_m,
+                        sus_score,
+                        received_at,
+                        payload_json
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                ).bind(
+                    c.session_id,
+                    c.anonymous_student_id,
+                    c.mode,
+                    c.lang,
+                    c.app_version,
+                    c.research_gate_enabled,
+                    c.active_time_on_task_ms,
+                    c.view_switch_2d_3d_count,
+                    c.delta_theta_deg,
+                    c.delta_z_m,
+                    c.sus_score,
+                    c.received_at,
+                    payloadJson
+                ).run();
+                persisted.push('d1_legacy_columns');
+            } catch (err2) {
+                errors.push('d1_write_failed');
+            }
         }
     }
 
     // 2. Optional Cloudflare KV namespace storage
     if (env && env.TELEMETRY_KV) {
         try {
-            const datePrefix = record.received_at.slice(0, 10);
-            const kvKey = `telemetry:${datePrefix}:${record.anonymous_student_id}:${record.session_id}`;
-            await env.TELEMETRY_KV.put(kvKey, JSON.stringify(record));
+            const datePrefix = c.received_at.slice(0, 10);
+            const kvKey = `telemetry:${datePrefix}:${c.anonymous_student_id}:${c.session_id}`;
+            await env.TELEMETRY_KV.put(kvKey, payloadJson);
             persisted.push('kv');
         } catch (err) {
             errors.push('kv_write_failed');
         }
     }
 
-    // 3. Optional server-side webhook forwarding (secrets stay strictly in Cloudflare env)
+    // 3. Optional server-side webhook forwarding
     if (env && env.TELEMETRY_WEBHOOK_URL) {
         try {
             const forwardHeaders = { 'Content-Type': 'application/json' };
@@ -296,7 +358,7 @@ export async function onRequestPost(context) {
             const res = await fetch(env.TELEMETRY_WEBHOOK_URL, {
                 method: 'POST',
                 headers: forwardHeaders,
-                body: JSON.stringify(record)
+                body: payloadJson
             });
             if (res.ok) {
                 persisted.push('webhook');
@@ -319,15 +381,15 @@ export async function onRequestPost(context) {
             ok: false,
             error: 'Telemetry storage temporarily unavailable. Use local JSON/CSV fallback download.',
             fallback_recommended: true,
-            session_id: record.session_id,
+            session_id: c.session_id,
             diagnostics: errors
         }, 502, headers);
     }
 
     return jsonResponse({
         ok: true,
-        session_id: record.session_id,
-        received_at: record.received_at,
+        session_id: c.session_id,
+        received_at: c.received_at,
         persisted: persisted,
         fallback_recommended: persisted.length === 0
     }, persisted.length > 0 ? 201 : 202, headers);
